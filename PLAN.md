@@ -4,7 +4,7 @@
 
 Visual north star: **Metamorphabet / Vectorpark** — soft toy objects, almost no chrome, tactile delight — with puzzle-game grammar (legal moves, clear goals).
 
-Status: **planning only** — no app implementation until explicitly requested.
+Status: **v1 built** — coins, sticks and jump in the stream; packing and toggle are on the [v1.1 todo](#v11-todo). Deviations from this plan are listed under [As built (v1)](#as-built-v1).
 
 ---
 
@@ -295,11 +295,11 @@ Kinds feed engines. Endless comes from `deal(seed)`, not from exhausting the tab
 
 | Engine | Kinds | Notes |
 |---|---|---|
-| **Coins** | A01–A06, A12 | Law locked |
-| **Sticks** | A07–A10 | Law locked; A11 deferred |
-| **Jump** | B01–B05 | Law locked: `peg-remove` + `line-hop` |
-| **Packing** | C01–C04 | Later |
-| **Toggle** | D01–D02 | Later |
+| **Coins** | A01–A05, A12 | Built (A06 deferred, see As built) |
+| **Sticks** | A07–A10 | Built; A11 deferred |
+| **Jump** | B01–B05 | Built: `peg-remove` + `line-hop` |
+| **Packing** | C01–C04 | v1.1 todo |
+| **Toggle** | D01–D02 | v1.1 todo |
 
 **Parked (out of stream):** B06, D03, D04, ferry/hunt MAYBEs.
 
@@ -452,15 +452,33 @@ Late-stream mood is **subtle and asymptotic**, not chaptered.
 ## v1.1 todo
 
 - **Diagonal sticks** (aesthetic yes): enable opt-in or full diagonal edges for triangle-count deals and richer arrow/fish figures; restore true **A11** triangle goals. Until then A11 stays deferred / rewritten to ortho goals only in v1.
+- **Packing engine** (C01–C04): new `packing.ts` module + board renderer; add `'packing'` to `EngineId` and `ENGINE_ROTATION`, bump `CONTENT_VERSION`.
+- **Toggle engine** (D01–D02): new `toggle.ts` module + board renderer; same registration steps as packing.
+- **A06 break cluster**: needs a coin move law that can leave contact (see As built), or a strip/budget variant.
 
 ---
 
 ## Open locks (small)
 
-- Exact τ / curves for atmosphere (tune in playtests)  
-- How aggressive `isUnsolvable` soft-tells are per engine (start conservative: sticks budget-exhausted + peg no-moves; coins only if search is cheap)  
-- Line-hop facing presentation (color vs chevron vs shape) — visual, not law  
-- Whether Again is a text label, a single word under the board, or nearly hidden until hover/focus (keep one control either way)
+- Exact τ / curves for atmosphere (tune in playtests) — v1 ships τ = 400, settle 1400 → 700 ms, terse copy up to 85%  
+- ~~How aggressive `isUnsolvable` soft-tells are per engine~~ — v1: sticks budget spent, pegs no jumps, hop no moves, coins budget spent or no legal placement. The tell is the rule line reading “Again.”  
+- ~~Line-hop facing presentation~~ — two colours plus a subtle lean/notch toward the walking direction  
+- ~~Whether Again is a text label…~~ — one quiet word under the board, always visible
+
+---
+
+## As built (v1)
+
+Where the code knowingly departs from the locked rules above:
+
+- **A04 strip:** a coin may slide into the hole **or hop over one coin** into it. Slide-only cannot swap colours on a one-hole strip, so the plan's A04 goal was unreachable.
+- **A06 break cluster:** deferred. Under touch-two every placed coin touches two others, so “no two adjacent” can never be reached.
+- **A12 cross → square:** a square of four is not a lattice shape on the hex grid; mapped to a **ring** goal instead.
+- **A02 nest:** generalised to shape goals (diamond, triangle, ring, hexagon), matched up to rotation and translation.
+- **Stick goals:** counts are of **small** (unit) squares, and every deal adds “No strays.” (every stick must be part of a square). This makes goals unambiguous and makes exact budget search tractable.
+- **Line-hop goal:** flocks swapped; the hole may end anywhere (2+2 takes 7 moves, 3+3 takes 14).
+- **Stream:** n = 0 is always coins; engines never repeat back to back. A solve writes n + 1 immediately, before the settle animation.
+- **Debug overlay:** `?debug` in dev only (shows n, engine, kind, band, par, seed; `n` key skips). Compiled out of production.
 
 ---
 
@@ -477,7 +495,7 @@ Late-stream mood is **subtle and asymptotic**, not chaptered.
 
 ---
 
-## Next (when you say build)
+## Next (when you say build) — done in v1
 
 1. Scaffold SvelteKit **Eindeloos**  
 2. In-world shell — Vectorpark heaven, no index, no back  

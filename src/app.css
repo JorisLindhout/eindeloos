@@ -1,0 +1,145 @@
+:root {
+	--ink: #263636;
+	--ink-soft: rgb(38 54 54 / 0.62);
+	--font: 'Bricolage Grotesque Variable', 'Avenir Next', 'Futura', sans-serif;
+	color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: #efe3cc;
+	color: var(--ink);
+	font-family: var(--font);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Board pieces (shared by every engine) ------------------------------------ */
+
+.board-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.piece {
+	cursor: grab;
+	outline: none;
+	transition: transform 280ms cubic-bezier(0.22, 0.9, 0.3, 1.12);
+}
+
+.piece.dragging {
+	cursor: grabbing;
+	transition: none;
+}
+
+.piece .lift,
+.piece .shadow {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition:
+		transform 180ms ease,
+		opacity 180ms ease;
+}
+
+.piece.held .lift {
+	transform: translateY(-0.05px) scale(1.07);
+}
+
+.piece.held .shadow {
+	transform: translate(0.05px, 0.1px) scale(1.14);
+	opacity: 0.7;
+}
+
+.piece:focus-visible .lift {
+	transform: scale(1.07);
+}
+
+.piece.refuse .lift {
+	animation: refuse 360ms ease;
+}
+
+.piece .hit,
+.target .hit {
+	fill: transparent;
+}
+
+@keyframes refuse {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	25% {
+		translate: -0.06px 0;
+	}
+	50% {
+		translate: 0.05px 0;
+	}
+	75% {
+		translate: -0.025px 0;
+	}
+}
+
+.target {
+	cursor: pointer;
+	outline: none;
+}
+
+.target .dot {
+	fill: var(--ink);
+	opacity: 0.16;
+	transition: opacity 160ms ease;
+}
+
+.target:hover .dot,
+.target:focus-visible .dot {
+	opacity: 0.32;
+}
+
+.target .slot {
+	stroke: var(--ink);
+	stroke-width: 0.05;
+	stroke-linecap: round;
+	stroke-dasharray: 0.08 0.1;
+	opacity: 0.22;
+}
+
+.target:hover .slot,
+.target:focus-visible .slot {
+	opacity: 0.45;
+}
+
+.grid-point {
+	fill: var(--ink);
+	opacity: 0.18;
+}
+
+.mark {
+	stroke-width: 0.045;
+	stroke-dasharray: 0.12 0.08;
+	opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.piece,
+	.piece .lift,
+	.piece .shadow {
+		transition-duration: 1ms;
+	}
+	.piece.refuse .lift {
+		animation: none;
+	}
+}

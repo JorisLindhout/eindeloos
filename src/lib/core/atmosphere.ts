@@ -17,12 +17,8 @@ function lerp(a: number, b: number, t: number): number {
 export function stageVars(n: number): Record<string, string> {
 	const a = atmosphere(n);
 	return {
-		'--sky-hue': lerp(38, 205, a).toFixed(1),
-		'--sky-sat': `${lerp(62, 22, a).toFixed(1)}%`,
-		'--sky-light': `${lerp(91, 86, a).toFixed(1)}%`,
-		'--ground-hue': lerp(160, 200, a).toFixed(1),
-		'--ground-sat': `${lerp(28, 12, a).toFixed(1)}%`,
-		'--glow': lerp(0.55, 0.18, a).toFixed(3),
+		'--cool': `${(a * 100).toFixed(1)}%`,
+		'--glow': lerp(0.7, 0.2, a).toFixed(3),
 		'--grain': lerp(0.05, 0.11, a).toFixed(3)
 	};
 }

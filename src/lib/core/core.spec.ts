@@ -94,7 +94,7 @@ describe('atmosphere', () => {
 
 	it('shortens the win settle over time', () => {
 		expect(settleMs(0)).toBeGreaterThan(settleMs(2000));
-		expect(Object.keys(stageVars(0))).toContain('--sky-hue');
+		expect(stageVars(0)['--cool']).toBe('0.0%');
 	});
 });
 

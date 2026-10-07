@@ -8,6 +8,7 @@
 		type StickState
 	} from '../../engines/sticks.ts';
 	import { Drag, nearest, type DragEnd, type Point } from '../drag.svelte.ts';
+	import { FADE } from '../motion.ts';
 	import { PALETTES } from '../palette.ts';
 	import { onActivate, type BoardProps } from './types.ts';
 
@@ -158,7 +159,7 @@
 			aria-pressed={selected === stick.id}
 			onpointerdown={(e) => press(e, stick.id, stick.edge)}
 			onkeydown={(e) => onActivate(e, () => tap(stick.id))}
-			out:fade={{ duration: 260 }}
+			out:fade={FADE.out}
 		>
 			<g class="shadow">
 				<g class="spin" style:transform="translate(0.025px, 0.045px) rotate({t}deg)">

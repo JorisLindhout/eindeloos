@@ -1,10 +1,54 @@
-/* Defaults match the coin world (n = 0); the stage overrides them per engine. */
+/* Design tokens ------------------------------------------------------------- */
 :root {
+	/* Colour roles. Defaults mirror paletteVars(PALETTES.coins), the world at n = 0;
+	   the stage sets them per engine from src/lib/ui/palette.ts. */
 	--bg: #142250;
+	--ground: #101c44;
 	--ink: #c9e3f0;
 	--marker: #7cc6e4;
 	--shadow: #0a1433;
+	/* What every world sinks toward as the stream goes on (see atmosphere.ts). */
+	--dusk: #07090d;
+	/* Ink laid over the field as a translucent wash. */
+	--wash: 14%;
+	--wash-strong: 30%;
+
+	/* Opacity steps for ink and markers. */
+	--o-ghost: 0.25;
+	--o-faint: 0.35;
+	--o-quiet: 0.5;
+	--o-hover: 0.8;
+	--o-lit: 0.9;
+
+	/* Motion. Svelte fades take numbers and live in src/lib/ui/motion.ts. */
+	--ease-spring: cubic-bezier(0.22, 0.9, 0.3, 1.12);
+	--ease-settle: cubic-bezier(0.3, 0.7, 0.2, 1);
+	--ease: ease;
+	--dur-quick: 180ms;
+	--dur-move: 280ms;
+	--dur-refuse: 360ms;
+	--dur-mood: 600ms;
+	--dur-world: 900ms;
+
+	/* Type. */
 	--font: 'Bricolage Grotesque Variable', 'Avenir Next', 'Futura', sans-serif;
+	--text-control: 0.95rem;
+	--text-label: clamp(1rem, 2.1vw, 1.3rem);
+	--text-body: clamp(1.05rem, 2.6vw, 1.4rem);
+	--weight-body: 460;
+	--weight-control: 520;
+	--weight-label: 620;
+	--stretch-label: 82%;
+	--stretch-body: 92%;
+	--track-label: 0.05em;
+	--track-body: 0.005em;
+
+	/* Space. */
+	--space-1: 0.3rem;
+	--space-2: 0.55rem;
+	--space-3: 1rem;
+	--pip: 7px;
+
 	color-scheme: dark;
 }
 
@@ -41,7 +85,7 @@ body {
 .piece {
 	cursor: grab;
 	outline: none;
-	transition: transform 280ms cubic-bezier(0.22, 0.9, 0.3, 1.12);
+	transition: transform var(--dur-move) var(--ease-spring);
 }
 
 .piece.dragging {
@@ -50,7 +94,7 @@ body {
 }
 
 .piece .spin {
-	transition: transform 280ms cubic-bezier(0.22, 0.9, 0.3, 1.12);
+	transition: transform var(--dur-move) var(--ease-spring);
 }
 
 .piece.dragging .spin {
@@ -62,8 +106,8 @@ body {
 	transform-box: fill-box;
 	transform-origin: center;
 	transition:
-		transform 180ms ease,
-		opacity 180ms ease;
+		transform var(--dur-quick) var(--ease),
+		opacity var(--dur-quick) var(--ease);
 }
 
 .piece.held .lift {
@@ -85,7 +129,7 @@ body {
 }
 
 .piece.refuse .lift {
-	animation: refuse 360ms ease;
+	animation: refuse var(--dur-refuse) var(--ease);
 }
 
 .piece .hit,
@@ -116,13 +160,13 @@ body {
 
 .target .dot {
 	fill: var(--marker);
-	opacity: 0.35;
-	transition: opacity 160ms ease;
+	opacity: var(--o-faint);
+	transition: opacity var(--dur-quick) var(--ease);
 }
 
 .target:hover .dot,
 .target:focus-visible .dot {
-	opacity: 0.7;
+	opacity: var(--o-hover);
 }
 
 .target .slot {
@@ -130,28 +174,29 @@ body {
 	stroke-width: 0.05;
 	stroke-linecap: round;
 	stroke-dasharray: 0.08 0.1;
-	opacity: 0.4;
+	opacity: var(--o-faint);
+	transition: opacity var(--dur-quick) var(--ease);
 }
 
 .target:hover .slot,
 .target:focus-visible .slot {
-	opacity: 0.75;
+	opacity: var(--o-hover);
 }
 
 /* Where the dragged piece lands if released now. */
 .target.armed .dot {
-	opacity: 0.9;
+	opacity: var(--o-lit);
 }
 
 .target.armed .slot {
 	stroke-width: 0.06;
 	stroke-dasharray: none;
-	opacity: 0.85;
+	opacity: var(--o-lit);
 }
 
 .grid-point {
 	fill: var(--marker);
-	opacity: 0.3;
+	opacity: var(--o-faint);
 }
 
 .mark {

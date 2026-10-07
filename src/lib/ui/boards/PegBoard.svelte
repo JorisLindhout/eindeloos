@@ -3,6 +3,7 @@
 	import { BOARDS } from '../../engines/jump.boards.ts';
 	import { pegJumps, type JumpAction, type PegState } from '../../engines/jump.ts';
 	import { Drag, nearest, type DragEnd, type Point } from '../drag.svelte.ts';
+	import { FADE } from '../motion.ts';
 	import { FLAG, PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
@@ -154,7 +155,7 @@
 			aria-pressed={selected === peg.id}
 			onpointerdown={(e) => press(e, peg.id)}
 			onkeydown={(e) => onActivate(e, () => toggle(peg.id))}
-			out:fade={{ duration: 240 }}
+			out:fade={FADE.out}
 		>
 			<ellipse class="shadow cast" cx="0.08" cy="0.14" rx="0.31" ry="0.3" />
 			<g class="lift"><Coin tone={P.piece} r={0.31} /></g>

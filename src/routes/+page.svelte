@@ -7,6 +7,7 @@
 	import { Game } from '#lib/game/game.svelte.ts';
 	import Cell from '#lib/ui/Cell.svelte';
 	import Debug from '#lib/ui/Debug.svelte';
+	import { FADE } from '#lib/ui/motion.ts';
 	import { PALETTES, paletteVars } from '#lib/ui/palette.ts';
 
 	const game = new Game(browser ? localStorage : undefined);
@@ -45,8 +46,8 @@
 					class={['board', game.settling && 'settling', game.unsolvable && 'stuck']}
 					data-testid="board"
 					data-engine={game.pin.engineId}
-					in:fade={{ duration: 520, delay: 160 }}
-					out:fade={{ duration: 240 }}
+					in:fade={FADE.in}
+					out:fade={FADE.out}
 				>
 					<Cell {game} />
 				</div>
@@ -56,7 +57,7 @@
 
 	<div class="foot">
 		{#key rule}
-			<p class="rule" data-testid="rule" in:fade={{ duration: 400 }}>{rule}</p>
+			<p class="rule" data-testid="rule" in:fade={FADE.text}>{rule}</p>
 		{/key}
 		<p class="sr-only" aria-live="polite">{rule}</p>
 
@@ -97,16 +98,16 @@
 
 	/* Each world sinks toward dusk as the stream goes on. */
 	.stage {
-		--field: color-mix(in oklab, var(--bg), #07090d var(--dim));
-		--floor: color-mix(in oklab, var(--ground), #07090d var(--dim));
+		--field: color-mix(in oklab, var(--bg), var(--dusk) var(--dim));
+		--floor: color-mix(in oklab, var(--ground), var(--dusk) var(--dim));
 		color: var(--ink);
-		transition: color 900ms ease;
+		transition: color var(--dur-world) var(--ease);
 	}
 
 	.sky,
 	.floor {
 		position: absolute;
-		transition: background-color 900ms ease;
+		transition: background-color var(--dur-world) var(--ease);
 	}
 
 	.sky {
@@ -128,12 +129,12 @@
 
 	.brand {
 		margin: 0;
-		font-size: clamp(1rem, 2.1vw, 1.3rem);
-		font-weight: 620;
-		font-stretch: 82%;
-		letter-spacing: 0.04em;
+		font-size: var(--text-label);
+		font-weight: var(--weight-label);
+		font-stretch: var(--stretch-label);
+		letter-spacing: var(--track-label);
 		color: var(--ink);
-		opacity: 0.55;
+		opacity: var(--o-quiet);
 	}
 
 	.play {
@@ -147,7 +148,7 @@
 		grid-area: 1 / 1;
 		width: min(88vw, 620px);
 		height: min(56vh, 520px);
-		transition: filter 600ms ease;
+		transition: filter var(--dur-mood) var(--ease);
 	}
 
 	.board.stuck {
@@ -155,7 +156,7 @@
 	}
 
 	.board.settling {
-		animation: settle var(--settle) cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+		animation: settle var(--settle) var(--ease-settle) forwards;
 	}
 
 	@keyframes settle {
@@ -176,7 +177,7 @@
 	.foot {
 		display: grid;
 		justify-items: center;
-		gap: 0.55rem;
+		gap: var(--space-2);
 		min-height: 7.5rem;
 	}
 
@@ -186,28 +187,28 @@
 		min-height: 1.4em;
 		text-wrap: balance;
 		text-align: center;
-		font-size: clamp(1.05rem, 2.6vw, 1.4rem);
-		font-weight: 460;
-		font-stretch: 92%;
-		letter-spacing: 0.005em;
+		font-size: var(--text-body);
+		font-weight: var(--weight-body);
+		font-stretch: var(--stretch-body);
+		letter-spacing: var(--track-body);
 		line-height: 1.35;
 	}
 
 	.budget {
 		display: flex;
-		gap: 7px;
-		height: 8px;
+		gap: var(--pip);
+		height: calc(var(--pip) + 1px);
 	}
 
 	.pip {
-		width: 7px;
-		height: 7px;
+		width: var(--pip);
+		height: var(--pip);
 		border-radius: 50%;
 		border: 1.5px solid var(--ink);
-		opacity: 0.45;
+		opacity: var(--o-quiet);
 		transition:
-			background 200ms ease,
-			opacity 200ms ease;
+			background var(--dur-quick) var(--ease),
+			opacity var(--dur-quick) var(--ease);
 	}
 
 	.pip.left {
@@ -215,44 +216,44 @@
 	}
 
 	.again {
-		margin-top: 0.3rem;
-		padding: 0.45rem 1rem;
+		margin-top: var(--space-1);
+		padding: var(--space-2) var(--space-3);
 		border: 0;
 		border-radius: 999px;
 		background: transparent;
 		color: var(--ink);
 		font: inherit;
-		font-size: 0.95rem;
-		font-weight: 520;
-		letter-spacing: 0.06em;
-		opacity: 0.5;
+		font-size: var(--text-control);
+		font-weight: var(--weight-control);
+		letter-spacing: var(--track-label);
+		opacity: var(--o-quiet);
 		cursor: pointer;
 		transition:
-			opacity 200ms ease,
-			background 200ms ease;
+			opacity var(--dur-quick) var(--ease),
+			background var(--dur-quick) var(--ease);
 	}
 
 	.again:hover,
 	.again:focus-visible {
-		opacity: 0.85;
-		background: color-mix(in oklab, var(--ink) 12%, transparent);
+		opacity: var(--o-hover);
+		background: color-mix(in oklab, var(--ink) var(--wash), transparent);
 		outline: none;
 	}
 
 	.again:disabled {
 		cursor: default;
-		opacity: 0.25;
+		opacity: var(--o-ghost);
 	}
 
 	.again.stuck {
-		opacity: 0.95;
-		background: color-mix(in oklab, var(--ink) 16%, transparent);
+		opacity: var(--o-lit);
+		background: color-mix(in oklab, var(--ink) var(--wash), transparent);
 		animation: breathe 2.4s ease-in-out 2;
 	}
 
 	@keyframes breathe {
 		50% {
-			background: color-mix(in oklab, var(--ink) 30%, transparent);
+			background: color-mix(in oklab, var(--ink) var(--wash-strong), transparent);
 		}
 	}
 

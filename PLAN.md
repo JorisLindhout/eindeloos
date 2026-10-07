@@ -256,6 +256,7 @@ Kinds feed engines. Endless comes from `deal(seed)`, not from exhausting the tab
 
 - **Looks like Vector land / heaven** at first glance — soft, toy-like, inviting.
 - Vectorpark grammar: each engine is its own near-monochrome, mostly dark world (one hue in 3–4 values) with a single pop of colour. Flat fills; gradients only to shade a side face; hard flat cast shadows; depth is a darker side band, never highlights or gloss. Worlds: coins = night tower (navy, orange pop), sticks = grove (thin green edges, tangerine joints), jump = sand (tan, sky-blue flock, yellow mark). Palettes live in `src/lib/ui/palette.ts`.
+- Tokens: colour is a typed palette per world with meaning-based roles (`bg`, `ink`, `marker`, `piece`, `accent`…), emitted as CSS variables on the stage. Opacity steps, motion (durations, easings), type and space are CSS variables in `app.css` `:root`; Svelte fade timings are `FADE` in `src/lib/ui/motion.ts`. Board geometry (stick thickness, coin radius, snap reach) stays local to each board. The dev-only `/gallery` shows the token set live.
 - Expressive typography (not Inter/Roboto/Arial/system default stacks).
 - The stage takes the current engine's world and fades between worlds on each solve; atmosphere dims every world toward dusk as hidden `streamIndex` grows.
 - Motion: lift, snap, illegal refuse, win settle (2–3 intentional motions); win beat may shorten later.

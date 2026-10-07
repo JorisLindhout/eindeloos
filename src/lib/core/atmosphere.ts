@@ -13,14 +13,12 @@ function lerp(a: number, b: number, t: number): number {
 	return a + (b - a) * t;
 }
 
-/** CSS custom properties for the stage. Warm and full early; cooler and emptier later. */
+/** How far every world sinks toward dusk, at most. */
+export const MAX_DIM = 28;
+
+/** CSS custom properties for the stage. Each world slowly dims and greys; never announced. */
 export function stageVars(n: number): Record<string, string> {
-	const a = atmosphere(n);
-	return {
-		'--cool': `${(a * 100).toFixed(1)}%`,
-		'--glow': lerp(0.7, 0.2, a).toFixed(3),
-		'--grain': lerp(0.05, 0.11, a).toFixed(3)
-	};
+	return { '--dim': `${(atmosphere(n) * MAX_DIM).toFixed(1)}%` };
 }
 
 /** Length of the win settle before the next deal appears. */

@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { hopTarget, type HopState, type JumpAction } from '../../engines/jump.ts';
 	import { Drag } from '../drag.svelte.ts';
-	import { COOL, WARM } from '../palette.ts';
+	import { PALETTES } from '../palette.ts';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<HopState, JumpAction> = $props();
 	const uid = $props.id();
 
+	const P = PALETTES.jump;
+	const FLOCKS = [P.piece, P.accent];
 	const SPACING = 1.08;
 	const drag = new Drag<number>();
 	let refused: number | null = $state(null);
@@ -53,32 +55,16 @@
 	data-testid="board-hop"
 >
 	<defs>
-		<radialGradient id="{uid}-shadow">
-			<stop offset="0.55" stop-color="#1d2b2a" stop-opacity="0.26" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0" />
-		</radialGradient>
-		<radialGradient id="{uid}-socket" cx="0.5" cy="0.35" r="0.7">
-			<stop offset="0" stop-color="#1d2b2a" stop-opacity="0.15" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0.03" />
-		</radialGradient>
-		{#each [WARM, COOL] as enamel, i (i)}
-			<radialGradient id="{uid}-body-{i}" cx="0.4" cy="0.3" r="0.8">
-				<stop offset="0" stop-color={enamel.light} />
-				<stop offset="0.45" stop-color={enamel.face} />
-				<stop offset="1" stop-color={enamel.deep} />
-			</radialGradient>
+		{#each FLOCKS as tone, i (i)}
+			<linearGradient id="{uid}-body-{i}" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0.5" stop-color={tone.top} />
+				<stop offset="1" stop-color={tone.side} />
+			</linearGradient>
 		{/each}
 	</defs>
 
 	{#each { length: board.length }, slot (slot)}
-		<ellipse
-			class="socket"
-			cx={slot * SPACING}
-			cy="0.2"
-			rx="0.46"
-			ry="0.2"
-			fill="url(#{uid}-socket)"
-		/>
+		<ellipse class="socket" cx={slot * SPACING} cy="0.22" rx="0.44" ry="0.16" fill={P.board.side} />
 	{/each}
 
 	{#each ordered as piece (piece.id)}
@@ -102,7 +88,7 @@
 			onpointercancel={() => drag.cancel()}
 			onkeydown={(e) => onActivate(e, () => hop(piece.id))}
 		>
-			<ellipse class="shadow" cx="0" cy="0.22" rx="0.46" ry="0.18" fill="url(#{uid}-shadow)" />
+			<ellipse class="shadow cast" cx={0.12} cy="0.24" rx="0.42" ry="0.12" />
 			<g class="lift">
 				<g transform="rotate({f * 9})">
 					<path
@@ -110,16 +96,7 @@
 							f} -0.02 L {0.38 * f} 0.06 C {0.3 * f} 0.24, {-0.3 * f} 0.28, {-0.4 * f} 0.08 Z"
 						fill="url(#{uid}-body-{f === 1 ? 0 : 1})"
 					/>
-					<circle cx={0.2 * f} cy="-0.1" r="0.045" fill="#1d2b2a" />
-					<ellipse
-						cx={-0.08 * f}
-						cy="-0.2"
-						rx="0.14"
-						ry="0.06"
-						fill="#fff"
-						opacity="0.45"
-						transform="rotate({-18 * f} {-0.08 * f} -0.2)"
-					/>
+					<circle cx={0.2 * f} cy="-0.1" r="0.045" fill={P.ink} />
 				</g>
 			</g>
 		</g>

@@ -1,19 +1,81 @@
-export interface Enamel {
-	face: string;
+import type { EngineId } from '../core/types.ts';
+
+/** One material in three values: lit face, side face, and the shaded end of the side. */
+export interface Tone {
+	top: string;
+	side: string;
 	deep: string;
-	light: string;
 }
 
-export const ENAMEL: readonly Enamel[] = [
-	{ face: '#e8603f', deep: '#b13f20', light: '#ffc0a6' },
-	{ face: '#f1ab3a', deep: '#bd7a10', light: '#ffe3a6' },
-	{ face: '#2fa595', deep: '#1a7066', light: '#a6e8dd' },
-	{ face: '#4a78d6', deep: '#2b4f9f', light: '#bcd0ff' }
-];
+/**
+ * Each engine lives in one near-monochrome world with a single pop of colour.
+ * Fills are flat; gradients only shade side faces. Shadows are hard and flat.
+ */
+export interface Palette {
+	/** Stage field. */
+	bg: string;
+	/** Flat floor under the board. */
+	ground: string;
+	/** Cast shadows and wells. */
+	shadow: string;
+	/** Text, pips and the Again control. */
+	ink: string;
+	/** Targets, grid points, slots. */
+	marker: string;
+	/** The main pieces, in the world's own hue. */
+	piece: Tone;
+	/** The pop: the one thing that is not the world's hue. */
+	accent: Tone;
+	/** Slabs and holes the pieces sit on, where an engine has them. */
+	board: Tone & { hole: string };
+}
 
-export const WARM = ENAMEL[0];
-export const COOL = ENAMEL[2];
+export const PALETTES: Record<EngineId, Palette> = {
+	/** Night tower: navy field, cyan coins, a flame-orange flock. */
+	coins: {
+		bg: '#142250',
+		ground: '#101c44',
+		shadow: '#0a1433',
+		ink: '#c9e3f0',
+		marker: '#7cc6e4',
+		piece: { top: '#4fb3d9', side: '#2f86b0', deep: '#1d5f86' },
+		accent: { top: '#ff7a2e', side: '#d4561c', deep: '#a63c10' },
+		board: { top: '#1c2d63', side: '#152455', deep: '#101c44', hole: '#0c1738' }
+	},
+	/** Grove: green on green, lilac match heads. */
+	sticks: {
+		bg: '#1f4a2c',
+		ground: '#1a4026',
+		shadow: '#13321d',
+		ink: '#d3ebcf',
+		marker: '#8fd39a',
+		piece: { top: '#4caa5c', side: '#33854a', deep: '#24663a' },
+		accent: { top: '#b9a6ee', side: '#8f7ccc', deep: '#6d5aa8' },
+		board: { top: '#25553a', side: '#1c4a2c', deep: '#173f25', hole: '#13321d' }
+	},
+	/** Sand: castles in late light, a sky-blue flock and a yellow flag. */
+	jump: {
+		bg: '#b47c4c',
+		ground: '#a66f41',
+		shadow: '#6e4325',
+		ink: '#3d2414',
+		marker: '#4a2c18',
+		piece: { top: '#f1d4a8', side: '#c99a62', deep: '#9a6a3c' },
+		accent: { top: '#6cc0ee', side: '#3f93c4', deep: '#2b6f9a' },
+		board: { top: '#d6a36e', side: '#a8733f', deep: '#7d5028', hole: '#6b4424' }
+	}
+};
 
-export const WOOD = { light: '#f0d3a0', mid: '#dcae6c', deep: '#b07c3c', grain: '#c99456' };
+/** Jump's second pop: the mark a last peg must end on. */
+export const FLAG = '#f2cc3a';
 
-export const STICK_HEAD = '#c94a30';
+/** CSS custom properties that let the stage and shared piece styles follow the engine. */
+export function paletteVars(p: Palette): Record<string, string> {
+	return {
+		'--bg': p.bg,
+		'--ground': p.ground,
+		'--shadow': p.shadow,
+		'--ink': p.ink,
+		'--marker': p.marker
+	};
+}

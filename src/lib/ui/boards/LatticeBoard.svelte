@@ -2,18 +2,17 @@
 	import { latticeTargets, type CoinAction, type LatticeState } from '../../engines/coins.ts';
 	import { key, toPoint, windowCells, type Cell } from '../../engines/hex.ts';
 	import { Drag, nearest, type Point } from '../drag.svelte.ts';
-	import { ENAMEL } from '../palette.ts';
+	import { PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<LatticeState, CoinAction> = $props();
-	const uid = $props.id();
 
+	const { piece } = PALETTES.coins;
 	const drag = new Drag<number>();
 	let selected: number | null = $state(null);
 	let refused: number | null = $state(null);
 
-	const enamel = $derived(ENAMEL[board.tint % ENAMEL.length]);
 	const viewBox = $derived.by(() => {
 		const points = windowCells(board.radius).map(toPoint);
 		const xs = points.map((p) => p[0]);
@@ -73,13 +72,6 @@
 </script>
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Coins" data-testid="board-coins">
-	<defs>
-		<radialGradient id="{uid}-shadow">
-			<stop offset="0.55" stop-color="#1d2b2a" stop-opacity="0.26" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0" />
-		</radialGradient>
-	</defs>
-
 	{#each targets as cell (key(cell))}
 		{@const [x, y] = toPoint(cell)}
 		<g
@@ -116,8 +108,8 @@
 			onpointercancel={() => drag.cancel()}
 			onkeydown={(e) => onActivate(e, () => toggle(coin))}
 		>
-			<ellipse class="shadow" cx="0.04" cy="0.12" rx="0.56" ry="0.52" fill="url(#{uid}-shadow)" />
-			<g class="lift"><Coin {enamel} /></g>
+			<ellipse class="shadow cast" cx="0.1" cy="0.2" rx="0.47" ry="0.45" />
+			<g class="lift"><Coin tone={piece} /></g>
 		</g>
 	{/each}
 </svg>

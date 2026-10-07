@@ -10,7 +10,7 @@
 	<link rel="icon" href={favicon} />
 	<title>Eindeloos</title>
 	<meta name="description" content="A quiet place with small puzzles." />
-	<meta name="theme-color" content="#f3e6cf" />
+	<meta name="theme-color" content="#142250" />
 </svelte:head>
 
 {@render children()}

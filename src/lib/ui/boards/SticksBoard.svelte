@@ -8,11 +8,12 @@
 		type StickState
 	} from '../../engines/sticks.ts';
 	import { Drag, nearest, type Point } from '../drag.svelte.ts';
-	import { STICK_HEAD, WOOD } from '../palette.ts';
+	import { PALETTES } from '../palette.ts';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<StickState, StickAction> = $props();
-	const uid = $props.id();
+
+	const { piece: body, accent: head } = PALETTES.sticks;
 
 	const drag = new Drag<number>();
 	let selected: number | null = $state(null);
@@ -43,11 +44,14 @@
 		return dir === 'h' ? [x + 0.5, y] : [x, y + 0.5];
 	}
 
-	function place(edge: EdgeKey, offset: Point = [0, 0], flip = false): string {
+	function place(edge: EdgeKey, offset: Point = [0, 0]): string {
 		const [x, y] = centre(edge);
-		const turn = (parseEdge(edge).dir === 'v' ? 90 : 0) + (flip ? 180 : 0);
-		return `translate(${x + offset[0]}px, ${y + offset[1]}px) rotate(${turn}deg)`;
+		return `translate(${x + offset[0]}px, ${y + offset[1]}px)`;
 	}
+
+	/** Rotation lives inside the piece so shadows and side faces stay world-down. */
+	const turn = (edge: EdgeKey, flip: boolean) =>
+		(parseEdge(edge).dir === 'v' ? 90 : 0) + (flip ? 180 : 0);
 
 	function refuse(stick: number) {
 		refused = stick;
@@ -94,22 +98,6 @@
 </script>
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Sticks" data-testid="board-sticks">
-	<defs>
-		<linearGradient id="{uid}-wood" x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" stop-color={WOOD.light} />
-			<stop offset="0.55" stop-color={WOOD.mid} />
-			<stop offset="1" stop-color={WOOD.deep} />
-		</linearGradient>
-		<radialGradient id="{uid}-head" cx="0.35" cy="0.3" r="0.8">
-			<stop offset="0" stop-color="#f08a6c" />
-			<stop offset="0.5" stop-color={STICK_HEAD} />
-			<stop offset="1" stop-color="#8d2c18" />
-		</radialGradient>
-		<filter id="{uid}-blur" x="-50%" y="-50%" width="200%" height="200%">
-			<feGaussianBlur stdDeviation="0.035" />
-		</filter>
-	</defs>
-
 	{#each points as [x, y] (`${x},${y}`)}
 		<circle class="grid-point" cx={x} cy={y} r="0.035" />
 	{/each}
@@ -132,6 +120,7 @@
 	{/each}
 
 	{#each ordered as stick (stick.id)}
+		{@const t = turn(stick.edge, stick.id % 2 === 1)}
 		<g
 			class={[
 				'piece',
@@ -140,11 +129,7 @@
 				holding === stick.id && 'held',
 				refused === stick.id && 'refuse'
 			]}
-			style:transform={place(
-				stick.edge,
-				drag.item === stick.id ? drag.offset : undefined,
-				stick.id % 2 === 1
-			)}
+			style:transform={place(stick.edge, drag.item === stick.id ? drag.offset : undefined)}
 			role="button"
 			tabindex="0"
 			aria-label={relocating ? 'Stick' : 'Stick, remove'}
@@ -156,30 +141,21 @@
 			onkeydown={(e) => onActivate(e, () => tap(stick.id))}
 			out:fade={{ duration: 260 }}
 		>
-			<rect class="hit" x="-0.48" y="-0.18" width="0.96" height="0.36" />
-			<rect
-				class="shadow"
-				x="-0.37"
-				y="-0.06"
-				width="0.74"
-				height="0.12"
-				rx="0.06"
-				fill="#1d2b2a"
-				opacity="0.2"
-				filter="url(#{uid}-blur)"
-			/>
+			<g class="shadow">
+				<g class="spin" style:transform="translate(0.05px, 0.08px) rotate({t}deg)">
+					<rect class="cast" x="-0.37" y="-0.045" width="0.77" height="0.09" rx="0.045" />
+				</g>
+			</g>
 			<g class="lift">
-				<rect x="-0.37" y="-0.045" width="0.7" height="0.09" rx="0.045" fill="url(#{uid}-wood)" />
-				<line
-					x1="-0.3"
-					x2="0.24"
-					y1="-0.012"
-					y2="-0.012"
-					stroke={WOOD.grain}
-					stroke-width="0.008"
-					opacity="0.6"
-				/>
-				<ellipse cx="0.33" cy="0" rx="0.07" ry="0.06" fill="url(#{uid}-head)" />
+				<g class="spin" style:transform="translate(0, 0.03px) rotate({t}deg)">
+					<rect x="-0.37" y="-0.045" width="0.7" height="0.09" rx="0.045" fill={body.side} />
+					<circle cx="0.33" r="0.065" fill={head.side} />
+				</g>
+				<g class="spin" style:transform="rotate({t}deg)">
+					<rect class="hit" x="-0.48" y="-0.18" width="0.96" height="0.36" />
+					<rect x="-0.37" y="-0.045" width="0.7" height="0.09" rx="0.045" fill={body.top} />
+					<circle cx="0.33" r="0.065" fill={head.top} />
+				</g>
 			</g>
 		</g>
 	{/each}

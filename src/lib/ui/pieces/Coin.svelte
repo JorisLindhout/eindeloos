@@ -1,31 +1,17 @@
 <script lang="ts">
-	import type { Enamel } from '../palette.ts';
+	import type { Tone } from '../palette.ts';
 
-	let { enamel, r = 0.47 }: { enamel: Enamel; r?: number } = $props();
+	let { tone, r = 0.47 }: { tone: Tone; r?: number } = $props();
 	const id = $props.id();
+	const depth = $derived(r * 0.2);
 </script>
 
 <defs>
-	<radialGradient id="{id}-face" cx="0.36" cy="0.3" r="0.8">
-		<stop offset="0" stop-color={enamel.light} />
-		<stop offset="0.42" stop-color={enamel.face} />
-		<stop offset="1" stop-color={enamel.deep} />
-	</radialGradient>
+	<linearGradient id="{id}-side" x1="0" y1="0" x2="0" y2="1">
+		<stop offset="0.5" stop-color={tone.side} />
+		<stop offset="1" stop-color={tone.deep} />
+	</linearGradient>
 </defs>
-<circle {r} fill="url(#{id}-face)" />
-<circle
-	r={r * 0.72}
-	fill="none"
-	stroke={enamel.light}
-	stroke-opacity="0.4"
-	stroke-width={r * 0.06}
-/>
-<ellipse
-	cx={-r * 0.3}
-	cy={-r * 0.4}
-	rx={r * 0.34}
-	ry={r * 0.16}
-	fill="#fff"
-	opacity="0.5"
-	transform="rotate(-28 {-r * 0.3} {-r * 0.4})"
-/>
+<circle cy={depth} {r} fill="url(#{id}-side)" />
+<circle {r} fill={tone.top} />
+<circle r={r * 0.66} fill="none" stroke={tone.side} stroke-width={r * 0.07} opacity="0.5" />

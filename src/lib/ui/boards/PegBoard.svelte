@@ -3,19 +3,34 @@
 	import { BOARDS } from '../../engines/jump.boards.ts';
 	import { pegJumps, type JumpAction, type PegState } from '../../engines/jump.ts';
 	import { Drag, nearest, type Point } from '../drag.svelte.ts';
-	import { ENAMEL, WOOD } from '../palette.ts';
+	import { FLAG, PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<PegState, JumpAction> = $props();
-	const uid = $props.id();
-
+	const P = PALETTES.jump;
+	const SLAB = 0.64;
+	const DEPTH = 0.16;
 	const drag = new Drag<number>();
 	let selected: number | null = $state(null);
 	let refused: number | null = $state(null);
 
 	const layout = $derived(BOARDS[board.board]);
 	const at = (hole: number): Point => [layout.holes[hole].x, layout.holes[hole].y];
+	/** Neighbouring holes, bridged so the slab reads as one solid piece. */
+	const bridges = $derived.by(() => {
+		const pairs: Record<string, [number, number]> = {};
+		for (const [from, over, to] of layout.lines) {
+			for (const [a, b] of [
+				[from, over],
+				[over, to]
+			]) {
+				const pair: [number, number] = [Math.min(a, b), Math.max(a, b)];
+				pairs[pair.join('-')] = pair;
+			}
+		}
+		return Object.values(pairs);
+	});
 	/** Paint order: the held piece last, so it lifts above its neighbours. */
 	const ordered = $derived(
 		[...board.pegs].sort(
@@ -69,42 +84,30 @@
 </script>
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Pegs" data-testid="board-pegs">
-	<defs>
-		<radialGradient id="{uid}-shadow">
-			<stop offset="0.55" stop-color="#1d2b2a" stop-opacity="0.28" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0" />
-		</radialGradient>
-		<radialGradient id="{uid}-hole" cx="0.5" cy="0.38" r="0.6">
-			<stop offset="0" stop-color="#3a2a17" stop-opacity="0.75" />
-			<stop offset="1" stop-color="#3a2a17" stop-opacity="0.25" />
-		</radialGradient>
-		<linearGradient id="{uid}-wood" x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" stop-color={WOOD.light} />
-			<stop offset="1" stop-color={WOOD.mid} />
-		</linearGradient>
-		<filter id="{uid}-blur" x="-20%" y="-20%" width="140%" height="140%">
-			<feGaussianBlur stdDeviation="0.12" />
-		</filter>
-	</defs>
+	{#snippet slab(dx: number, dy: number, colour: string)}
+		<g fill={colour} stroke={colour} stroke-width={SLAB * 2} stroke-linecap="round">
+			{#each layout.holes as hole (hole.id)}
+				<circle cx={hole.x + dx} cy={hole.y + dy} r={SLAB} stroke="none" />
+			{/each}
+			{#each bridges as [a, b] (`${a}-${b}`)}
+				{@const [ax, ay] = at(a)}
+				{@const [bx, by] = at(b)}
+				<line x1={ax + dx} y1={ay + dy} x2={bx + dx} y2={by + dy} />
+			{/each}
+		</g>
+	{/snippet}
 
-	<g class="slab-shadow" filter="url(#{uid}-blur)" opacity="0.28">
-		{#each layout.holes as hole (hole.id)}
-			<circle cx={hole.x + 0.06} cy={hole.y + 0.16} r="0.64" fill="#1d2b2a" />
-		{/each}
-	</g>
-	<g class="slab">
-		{#each layout.holes as hole (hole.id)}
-			<circle cx={hole.x} cy={hole.y} r="0.64" fill="url(#{uid}-wood)" />
-		{/each}
-	</g>
+	{@render slab(0.22, 0.34, P.shadow)}
+	{@render slab(0, DEPTH, P.board.side)}
+	{@render slab(0, 0, P.board.top)}
 
 	{#each layout.holes as hole (hole.id)}
-		<circle cx={hole.x} cy={hole.y} r="0.17" fill="url(#{uid}-hole)" />
+		<circle cx={hole.x} cy={hole.y} r="0.17" fill={P.board.hole} />
 	{/each}
 
 	{#if board.mark !== null}
 		{@const [mx, my] = at(board.mark)}
-		<circle class="mark" cx={mx} cy={my} r="0.33" fill="none" stroke={ENAMEL[1].deep} />
+		<circle class="mark" cx={mx} cy={my} r="0.36" fill="none" stroke={FLAG} />
 	{/if}
 
 	{#each jumps as jump (jump.to)}
@@ -145,8 +148,8 @@
 			onkeydown={(e) => onActivate(e, () => toggle(peg.id))}
 			out:fade={{ duration: 240 }}
 		>
-			<ellipse class="shadow" cx="0.03" cy="0.1" rx="0.38" ry="0.35" fill="url(#{uid}-shadow)" />
-			<g class="lift"><Coin enamel={ENAMEL[3]} r={0.31} /></g>
+			<ellipse class="shadow cast" cx="0.08" cy="0.14" rx="0.31" ry="0.3" />
+			<g class="lift"><Coin tone={P.piece} r={0.31} /></g>
 		</g>
 	{/each}
 </svg>

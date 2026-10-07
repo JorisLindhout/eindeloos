@@ -7,12 +7,13 @@
 	import { Game } from '#lib/game/game.svelte.ts';
 	import Cell from '#lib/ui/Cell.svelte';
 	import Debug from '#lib/ui/Debug.svelte';
+	import { PALETTES, paletteVars } from '#lib/ui/palette.ts';
 
 	const game = new Game(browser ? localStorage : undefined);
 	onMount(() => game.load());
 
-	const atmosphere = $derived(
-		Object.entries(stageVars(game.n))
+	const world = $derived(
+		Object.entries({ ...paletteVars(PALETTES[game.pin.engineId]), ...stageVars(game.n) })
 			.map(([k, v]) => `${k}: ${v}`)
 			.join('; ')
 	);
@@ -27,7 +28,7 @@
 
 <main
 	class="stage"
-	style={atmosphere}
+	style={world}
 	style:--settle="{settleMs(game.n)}ms"
 	data-ready={game.ready}
 	data-settling={game.settling}
@@ -94,45 +95,35 @@
 		isolation: isolate;
 	}
 
+	/* Each world sinks toward dusk as the stream goes on. */
 	.stage {
-		--sky-top: color-mix(in oklab, #fdf6e8, #eef1f2 var(--cool));
-		--sky: color-mix(in oklab, #f3e4c8, #dde3e6 var(--cool));
-		--ground: color-mix(in oklab, #bcdccf, #c4cdd1 var(--cool));
+		--field: color-mix(in oklab, var(--bg), #07090d var(--dim));
+		--floor: color-mix(in oklab, var(--ground), #07090d var(--dim));
+		color: var(--ink);
+		transition: color 900ms ease;
+	}
+
+	.sky,
+	.floor {
+		position: absolute;
+		transition: background-color 900ms ease;
 	}
 
 	.sky {
-		position: absolute;
 		inset: 0;
 		z-index: -2;
-		background:
-			radial-gradient(120% 70% at 50% 6%, rgb(255 252 244 / var(--glow)) 0%, transparent 60%),
-			linear-gradient(180deg, var(--sky-top) 0%, var(--sky) 58%, var(--ground) 100%);
-	}
-
-	.sky::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		opacity: var(--grain);
-		mix-blend-mode: multiply;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.18 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-color: var(--field);
 	}
 
 	.floor {
-		position: absolute;
 		left: 50%;
-		bottom: -18vh;
+		bottom: -30vh;
 		z-index: -1;
-		width: 150vmax;
-		height: 62vh;
+		width: 170vmax;
+		height: 64vh;
 		translate: -50% 0;
 		border-radius: 50%;
-		background: radial-gradient(
-			closest-side,
-			color-mix(in oklab, var(--ground), white 18%) 0%,
-			color-mix(in oklab, var(--ground), transparent 10%) 55%,
-			transparent 100%
-		);
+		background-color: var(--floor);
 	}
 
 	.brand {
@@ -141,7 +132,8 @@
 		font-weight: 620;
 		font-stretch: 82%;
 		letter-spacing: 0.04em;
-		color: var(--ink-soft);
+		color: var(--ink);
+		opacity: 0.55;
 	}
 
 	.play {
@@ -155,12 +147,11 @@
 		grid-area: 1 / 1;
 		width: min(88vw, 620px);
 		height: min(56vh, 520px);
-		filter: drop-shadow(0 18px 22px rgb(40 50 45 / 0.08));
 		transition: filter 600ms ease;
 	}
 
 	.board.stuck {
-		filter: saturate(0.72) drop-shadow(0 18px 22px rgb(40 50 45 / 0.05));
+		filter: saturate(0.6) brightness(0.9);
 	}
 
 	.board.settling {
@@ -170,15 +161,15 @@
 	@keyframes settle {
 		0% {
 			scale: 1;
-			filter: brightness(1) drop-shadow(0 18px 22px rgb(40 50 45 / 0.08));
+			filter: brightness(1);
 		}
 		35% {
 			scale: 1.025;
-			filter: brightness(1.07) drop-shadow(0 26px 30px rgb(40 50 45 / 0.06));
+			filter: brightness(1.12);
 		}
 		100% {
 			scale: 0.985;
-			filter: brightness(1.03) drop-shadow(0 12px 16px rgb(40 50 45 / 0.06));
+			filter: brightness(1.05);
 		}
 	}
 
@@ -212,15 +203,15 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		border: 1.5px solid var(--ink-soft);
-		opacity: 0.55;
+		border: 1.5px solid var(--ink);
+		opacity: 0.45;
 		transition:
 			background 200ms ease,
 			opacity 200ms ease;
 	}
 
 	.pip.left {
-		background: var(--ink-soft);
+		background: var(--ink);
 	}
 
 	.again {
@@ -244,7 +235,7 @@
 	.again:hover,
 	.again:focus-visible {
 		opacity: 0.85;
-		background: rgb(255 255 255 / 0.35);
+		background: color-mix(in oklab, var(--ink) 12%, transparent);
 		outline: none;
 	}
 
@@ -255,13 +246,13 @@
 
 	.again.stuck {
 		opacity: 0.95;
-		background: rgb(255 255 255 / 0.45);
+		background: color-mix(in oklab, var(--ink) 16%, transparent);
 		animation: breathe 2.4s ease-in-out 2;
 	}
 
 	@keyframes breathe {
 		50% {
-			background: rgb(255 255 255 / 0.7);
+			background: color-mix(in oklab, var(--ink) 30%, transparent);
 		}
 	}
 

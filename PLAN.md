@@ -57,8 +57,8 @@ This is a **place**, not a puzzle menu.
 
 Use `streamIndex` only behind the curtain to ease atmosphere — never show the number.
 
-- **Early:** warmer light, fuller win settle, gentler difficulty breath.  
-- **Later:** slightly cooler/emptier stage, shorter win beat, meaner deals more often — still beautiful, never ugly-on-purpose.  
+- **Early:** each world at full value, fuller win settle, gentler difficulty breath.  
+- **Later:** every world slowly sinks toward dusk (darker, greyer), shorter win beat, meaner deals more often — still beautiful, never ugly-on-purpose.  
 - **Copy:** stays deadpan; may get *sparser*, not snarkier. Never gloat.  
 - **Optional micro-tells** (sparse): table grain wear, softer ambient, rule lines that assume you already know the place — not jump-scares.
 
@@ -255,9 +255,9 @@ Kinds feed engines. Endless comes from `deal(seed)`, not from exhausting the tab
 ## Design posture
 
 - **Looks like Vector land / heaven** at first glance — soft, toy-like, inviting.
-- Faux-2D materials: enamel coins, soft wood/felt, contact shadows, lift-on-drag.
+- Vectorpark grammar: each engine is its own near-monochrome, mostly dark world (one hue in 3–4 values) with a single pop of colour. Flat fills; gradients only to shade a side face; hard flat cast shadows; depth is a darker side band, never highlights or gloss. Worlds: coins = night tower (navy, orange pop), sticks = grove (green, lilac heads), jump = sand (tan, sky-blue flock, yellow mark). Palettes live in `src/lib/ui/palette.ts`.
 - Expressive typography (not Inter/Roboto/Arial/system default stacks).
-- One world surface for all engines; atmosphere may cool subtly as hidden `streamIndex` grows.
+- The stage takes the current engine's world and fades between worlds on each solve; atmosphere dims every world toward dusk as hidden `streamIndex` grows.
 - Motion: lift, snap, illegal refuse, win settle (2–3 intentional motions); win beat may shorten later.
 - Avoid purple-glow / cream-serif / broadsheet AI clichés.
 - Never ugly-on-purpose; hell is not a horror skin.
@@ -443,7 +443,7 @@ One module (`jump.ts`) with two modes. Shared shell: discrete holes, drag or tap
 Late-stream mood is **subtle and asymptotic**, not chaptered.
 
 - Factor like `1 - exp(-n / τ)` with large τ (hundreds of solves).
-- May ease: cooler light, thinner win settle, slightly meaner deal mix, sparser copy.
+- May ease: dimmer, greyer worlds, thinner win settle, slightly meaner deal mix, sparser copy.
 - Never a hard “act 2” gate, never ugly-on-purpose, never announced.
 - Structural hell (endless / no back / Again = same cell) does the heavy lifting; visuals only whisper.
 

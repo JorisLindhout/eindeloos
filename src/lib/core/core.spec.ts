@@ -94,7 +94,12 @@ describe('atmosphere', () => {
 
 	it('shortens the win settle over time', () => {
 		expect(settleMs(0)).toBeGreaterThan(settleMs(2000));
-		expect(stageVars(0)['--cool']).toBe('0.0%');
+	});
+
+	it('dims the stage slowly and never fully', () => {
+		expect(stageVars(0)['--dim']).toBe('0.0%');
+		expect(parseFloat(stageVars(400)['--dim'])).toBeCloseTo(17.7, 1);
+		expect(parseFloat(stageVars(1e6)['--dim'])).toBeLessThanOrEqual(28);
 	});
 });
 

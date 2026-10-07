@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { stripTarget, type CoinAction, type StripState } from '../../engines/coins.ts';
 	import { Drag } from '../drag.svelte.ts';
-	import { COOL, WARM } from '../palette.ts';
+	import { PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<StripState, CoinAction> = $props();
-	const uid = $props.id();
 
+	const P = PALETTES.coins;
 	const SPACING = 1.12;
 	const drag = new Drag<number>();
 	let refused: number | null = $state(null);
@@ -47,26 +47,8 @@
 </script>
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Coins in a row" data-testid="board-strip">
-	<defs>
-		<radialGradient id="{uid}-shadow">
-			<stop offset="0.55" stop-color="#1d2b2a" stop-opacity="0.26" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0" />
-		</radialGradient>
-		<radialGradient id="{uid}-socket" cx="0.5" cy="0.35" r="0.7">
-			<stop offset="0" stop-color="#1d2b2a" stop-opacity="0.16" />
-			<stop offset="1" stop-color="#1d2b2a" stop-opacity="0.03" />
-		</radialGradient>
-	</defs>
-
 	{#each { length: board.length }, slot (slot)}
-		<ellipse
-			class="socket"
-			cx={slot * SPACING}
-			cy="0.06"
-			rx="0.5"
-			ry="0.46"
-			fill="url(#{uid}-socket)"
-		/>
+		<circle class="socket" cx={slot * SPACING} cy="0.12" r="0.5" fill={P.board.hole} />
 	{/each}
 
 	{#each ordered as piece (piece.id)}
@@ -82,15 +64,15 @@
 			style:transform="translate({piece.slot * SPACING + dx}px, {dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label="{piece.color === 0 ? 'Warm' : 'Cool'} coin"
+			aria-label="{piece.color === 0 ? 'Orange' : 'Blue'} coin"
 			onpointerdown={(e) => press(e, piece.id)}
 			onpointermove={(e) => drag.move(e)}
 			onpointerup={() => release(piece.id, piece.slot)}
 			onpointercancel={() => drag.cancel()}
 			onkeydown={(e) => onActivate(e, () => slide(piece.id))}
 		>
-			<ellipse class="shadow" cx="0.04" cy="0.12" rx="0.56" ry="0.52" fill="url(#{uid}-shadow)" />
-			<g class="lift"><Coin enamel={piece.color === 0 ? WARM : COOL} /></g>
+			<ellipse class="shadow cast" cx="0.1" cy="0.2" rx="0.47" ry="0.45" />
+			<g class="lift"><Coin tone={piece.color === 0 ? P.accent : P.piece} /></g>
 		</g>
 	{/each}
 </svg>

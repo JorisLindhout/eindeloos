@@ -42,7 +42,7 @@ export const PALETTES: Record<EngineId, Palette> = {
 		accent: { top: '#ff7a2e', side: '#d4561c', deep: '#a63c10' },
 		board: { top: '#1c2d63', side: '#152455', deep: '#101c44', hole: '#0c1738' }
 	},
-	/** Grove: green on green, lilac match heads. */
+	/** Grove: green on green, tangerine joints. */
 	sticks: {
 		bg: '#1f4a2c',
 		ground: '#1a4026',
@@ -50,7 +50,7 @@ export const PALETTES: Record<EngineId, Palette> = {
 		ink: '#d3ebcf',
 		marker: '#8fd39a',
 		piece: { top: '#4caa5c', side: '#33854a', deep: '#24663a' },
-		accent: { top: '#b9a6ee', side: '#8f7ccc', deep: '#6d5aa8' },
+		accent: { top: '#ff9a3c', side: '#d97a22', deep: '#a85a14' },
 		board: { top: '#25553a', side: '#1c4a2c', deep: '#173f25', hole: '#13321d' }
 	},
 	/** Sand: castles in late light, a sky-blue flock and a yellow flag. */

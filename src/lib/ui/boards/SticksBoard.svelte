@@ -13,7 +13,7 @@
 
 	let { board, act, locked }: BoardProps<StickState, StickAction> = $props();
 
-	const { piece: body, accent: head } = PALETTES.sticks;
+	const { piece: body, accent: node } = PALETTES.sticks;
 
 	const drag = new Drag<number>();
 	let selected: number | null = $state(null);
@@ -31,6 +31,15 @@
 			i % (board.width + 1),
 			Math.floor(i / (board.width + 1))
 		])
+	);
+	/** Joints a stick touches light up as nodes; the rest stay faint grid. */
+	const joined = $derived(
+		new Set(
+			board.sticks.flatMap(({ edge }) => {
+				const { dir, x, y } = parseEdge(edge);
+				return [`${x},${y}`, dir === 'h' ? `${x + 1},${y}` : `${x},${y + 1}`];
+			})
+		)
 	);
 	const relocating = $derived(board.mode === 'relocate');
 	const holding = $derived(drag.item ?? selected);
@@ -50,8 +59,7 @@
 	}
 
 	/** Rotation lives inside the piece so shadows and side faces stay world-down. */
-	const turn = (edge: EdgeKey, flip: boolean) =>
-		(parseEdge(edge).dir === 'v' ? 90 : 0) + (flip ? 180 : 0);
+	const turn = (edge: EdgeKey) => (parseEdge(edge).dir === 'v' ? 90 : 0);
 
 	function refuse(stick: number) {
 		refused = stick;
@@ -99,7 +107,11 @@
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Sticks" data-testid="board-sticks">
 	{#each points as [x, y] (`${x},${y}`)}
-		<circle class="grid-point" cx={x} cy={y} r="0.035" />
+		{#if joined.has(`${x},${y}`)}
+			<circle class="node" cx={x} cy={y} r="0.05" fill={node.top} />
+		{:else}
+			<circle class="grid-point" cx={x} cy={y} r="0.035" />
+		{/if}
 	{/each}
 
 	{#each slots as edge (edge)}
@@ -120,7 +132,7 @@
 	{/each}
 
 	{#each ordered as stick (stick.id)}
-		{@const t = turn(stick.edge, stick.id % 2 === 1)}
+		{@const t = turn(stick.edge)}
 		<g
 			class={[
 				'piece',
@@ -142,19 +154,17 @@
 			out:fade={{ duration: 260 }}
 		>
 			<g class="shadow">
-				<g class="spin" style:transform="translate(0.05px, 0.08px) rotate({t}deg)">
-					<rect class="cast" x="-0.37" y="-0.045" width="0.77" height="0.09" rx="0.045" />
+				<g class="spin" style:transform="translate(0.025px, 0.045px) rotate({t}deg)">
+					<rect class="cast" x="-0.38" y="-0.025" width="0.76" height="0.05" rx="0.025" />
 				</g>
 			</g>
 			<g class="lift">
-				<g class="spin" style:transform="translate(0, 0.03px) rotate({t}deg)">
-					<rect x="-0.37" y="-0.045" width="0.7" height="0.09" rx="0.045" fill={body.side} />
-					<circle cx="0.33" r="0.065" fill={head.side} />
+				<g class="spin" style:transform="translate(0, 0.016px) rotate({t}deg)">
+					<rect x="-0.38" y="-0.025" width="0.76" height="0.05" rx="0.025" fill={body.side} />
 				</g>
 				<g class="spin" style:transform="rotate({t}deg)">
 					<rect class="hit" x="-0.48" y="-0.18" width="0.96" height="0.36" />
-					<rect x="-0.37" y="-0.045" width="0.7" height="0.09" rx="0.045" fill={body.top} />
-					<circle cx="0.33" r="0.065" fill={head.top} />
+					<rect x="-0.38" y="-0.025" width="0.76" height="0.05" rx="0.025" fill={body.top} />
 				</g>
 			</g>
 		</g>

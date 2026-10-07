@@ -26,9 +26,19 @@
 	const targets = $derived(holding === null || locked ? [] : latticeTargets(board, holding));
 	/** The cell a dragged coin would land on if released now. */
 	const armed = $derived(drag.moved && drag.item !== null ? landing(drag.item, drag.offset) : null);
-	/** Paint order: the held coin last, so it lifts above its neighbours. */
+	/**
+	 * Paint order: back to front by screen position, so each coin's side band and shadow
+	 * fall behind the coins below it; the held coin last, so it lifts above everything.
+	 */
 	const order = $derived(
-		board.coins.map((_, i) => i).sort((a, b) => Number(a === holding) - Number(b === holding))
+		board.coins
+			.map((_, i) => i)
+			.sort((a, b) => {
+				if (a === holding || b === holding) return Number(a === holding) - Number(b === holding);
+				const [ax, ay] = toPoint(board.coins[a]);
+				const [bx, by] = toPoint(board.coins[b]);
+				return ay - by || ax - bx;
+			})
 	);
 
 	function refuse(coin: number) {

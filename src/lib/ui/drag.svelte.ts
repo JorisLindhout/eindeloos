@@ -17,50 +17,75 @@ export interface DragEnd<T> {
 /** Below this travel (user units) a press counts as a tap. */
 const TAP_SLOP = 0.14;
 
-/** Pointer drag for one board piece at a time, in SVG user units. */
+/**
+ * Pointer drag for one board piece at a time, in SVG user units.
+ * Follows the pointer on `window`: boards repaint the held piece last, which moves its
+ * element and drops any pointer capture, so element-level listeners would lose the drag.
+ */
 export class Drag<T> {
 	item: T | null = $state(null);
 	offset: Point = $state([0, 0]);
+	moved = $state(false);
 
 	#svg: SVGSVGElement | null = null;
 	#start: Point = [0, 0];
-	#moved = false;
+	#pointer = -1;
+	#onEnd: ((end: DragEnd<T>) => void) | null = null;
 
-	get moved(): boolean {
-		return this.#moved;
+	/** Construct during component init; a board unmounted mid-drag drops its listeners. */
+	constructor() {
+		$effect(() => () => this.cancel());
 	}
 
-	begin(e: PointerEvent, svg: SVGSVGElement, item: T): void {
+	begin(e: PointerEvent, svg: SVGSVGElement, item: T, onEnd: (end: DragEnd<T>) => void): void {
 		if (e.button !== 0) return;
+		this.cancel();
 		this.#svg = svg;
 		this.#start = svgPoint(svg, e);
-		this.#moved = false;
-		this.offset = [0, 0];
+		this.#pointer = e.pointerId;
+		this.#onEnd = onEnd;
 		this.item = item;
-		(e.currentTarget as Element).setPointerCapture(e.pointerId);
-	}
-
-	move(e: PointerEvent): void {
-		if (this.item === null || !this.#svg) return;
-		const [x, y] = svgPoint(this.#svg, e);
-		const dx = x - this.#start[0];
-		const dy = y - this.#start[1];
-		if (!this.#moved && Math.hypot(dx, dy) > TAP_SLOP) this.#moved = true;
-		if (this.#moved) this.offset = [dx, dy];
-	}
-
-	end(): DragEnd<T> | null {
-		if (this.item === null) return null;
-		const result = { item: this.item, moved: this.#moved, offset: this.offset };
-		this.cancel();
-		return result;
+		window.addEventListener('pointermove', this.#move);
+		window.addEventListener('pointerup', this.#up);
+		window.addEventListener('pointercancel', this.#cancel);
 	}
 
 	cancel(): void {
+		window.removeEventListener('pointermove', this.#move);
+		window.removeEventListener('pointerup', this.#up);
+		window.removeEventListener('pointercancel', this.#cancel);
 		this.item = null;
 		this.offset = [0, 0];
-		this.#moved = false;
+		this.moved = false;
+		this.#onEnd = null;
+		this.#pointer = -1;
 	}
+
+	#move = (e: PointerEvent) => {
+		if (e.pointerId !== this.#pointer || !this.#svg) return;
+		const [x, y] = svgPoint(this.#svg, e);
+		const dx = x - this.#start[0];
+		const dy = y - this.#start[1];
+		if (!this.moved && Math.hypot(dx, dy) > TAP_SLOP) this.moved = true;
+		if (this.moved) this.offset = [dx, dy];
+	};
+
+	#up = (e: PointerEvent) => {
+		if (e.pointerId !== this.#pointer || this.item === null) return;
+		const end = { item: this.item, moved: this.moved, offset: this.offset };
+		const onEnd = this.#onEnd;
+		this.#onEnd = null;
+		// Boards derive their landing slots from the held item, so it stays set until onEnd returns.
+		try {
+			onEnd?.(end);
+		} finally {
+			if (this.#pointer === e.pointerId) this.cancel();
+		}
+	};
+
+	#cancel = (e: PointerEvent) => {
+		if (e.pointerId === this.#pointer) this.cancel();
+	};
 }
 
 /** Nearest candidate within `reach`, or null. */

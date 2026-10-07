@@ -7,7 +7,7 @@
 		type StickAction,
 		type StickState
 	} from '../../engines/sticks.ts';
-	import { Drag, nearest, type Point } from '../drag.svelte.ts';
+	import { Drag, nearest, type DragEnd, type Point } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
 	import { onActivate, type BoardProps } from './types.ts';
 
@@ -47,6 +47,12 @@
 	const slots = $derived(
 		relocating && holding !== null && !locked && !spent ? emptyEdges(board) : []
 	);
+	/** The slot a dragged stick would land in if released now. */
+	const armed = $derived.by(() => {
+		if (!drag.moved || drag.item === null) return null;
+		const stick = board.sticks.find((s) => s.id === drag.item);
+		return stick ? landing(stick.edge, drag.offset) : null;
+	});
 
 	function centre(edge: EdgeKey): Point {
 		const { dir, x, y } = parseEdge(edge);
@@ -77,23 +83,27 @@
 		selected = selected === stick ? null : stick;
 	}
 
-	function press(e: PointerEvent, stick: number) {
-		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-		if (!locked && svg) drag.begin(e, svg, stick);
+	/** How far (user units) a dropped stick's centre may be from a slot's centre and still snap. */
+	const REACH = 0.6;
+
+	function landing(edge: EdgeKey, offset: Point): EdgeKey | null {
+		const [x, y] = centre(edge);
+		return nearest([x + offset[0], y + offset[1]], slots, centre, REACH);
 	}
 
-	function release(stick: number, edge: EdgeKey) {
-		const end = drag.end();
-		if (!end) return;
+	function press(e: PointerEvent, stick: number, edge: EdgeKey) {
+		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
+		if (!locked && svg) drag.begin(e, svg, stick, (end) => release(stick, edge, end));
+	}
+
+	function release(stick: number, edge: EdgeKey, end: DragEnd<number>) {
 		if (!end.moved) return tap(stick);
 		selected = null;
 		if (!relocating) {
 			if (Math.hypot(...end.offset) > 0.7 && act({ type: 'remove', stick })) return;
 			return refuse(stick);
 		}
-		const [x, y] = centre(edge);
-		const drop: Point = [x + end.offset[0], y + end.offset[1]];
-		const to = nearest(drop, emptyEdges(board), centre, 0.42);
+		const to = landing(edge, end.offset);
 		if (!to || !act({ type: 'move', stick, to })) refuse(stick);
 	}
 
@@ -118,7 +128,7 @@
 		{@const [x, y] = centre(edge)}
 		{@const vertical = parseEdge(edge).dir === 'v'}
 		<g
-			class="target"
+			class={['target', armed === edge && 'armed']}
 			style:transform="translate({x}px, {y}px) rotate({vertical ? 90 : 0}deg)"
 			role="button"
 			tabindex="0"
@@ -146,10 +156,7 @@
 			tabindex="0"
 			aria-label={relocating ? 'Stick' : 'Stick, remove'}
 			aria-pressed={selected === stick.id}
-			onpointerdown={(e) => press(e, stick.id)}
-			onpointermove={(e) => drag.move(e)}
-			onpointerup={() => release(stick.id, stick.edge)}
-			onpointercancel={() => drag.cancel()}
+			onpointerdown={(e) => press(e, stick.id, stick.edge)}
 			onkeydown={(e) => onActivate(e, () => tap(stick.id))}
 			out:fade={{ duration: 260 }}
 		>

@@ -138,6 +138,17 @@ body {
 	opacity: 0.75;
 }
 
+/* Where the dragged piece lands if released now. */
+.target.armed .dot {
+	opacity: 0.9;
+}
+
+.target.armed .slot {
+	stroke-width: 0.06;
+	stroke-dasharray: none;
+	opacity: 0.85;
+}
+
 .grid-point {
 	fill: var(--marker);
 	opacity: 0.3;

@@ -2,7 +2,7 @@
 	import { fade } from 'svelte/transition';
 	import { BOARDS } from '../../engines/jump.boards.ts';
 	import { pegJumps, type JumpAction, type PegState } from '../../engines/jump.ts';
-	import { Drag, nearest, type Point } from '../drag.svelte.ts';
+	import { Drag, nearest, type DragEnd, type Point } from '../drag.svelte.ts';
 	import { FLAG, PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
@@ -47,6 +47,8 @@
 	});
 	const holding = $derived(drag.item ?? selected);
 	const jumps = $derived(holding === null || locked ? [] : pegJumps(board, holding));
+	/** The hole a dragged peg would land in if released now. */
+	const armed = $derived(drag.moved && drag.item !== null ? landing(drag.item, drag.offset) : null);
 
 	function refuse(peg: number) {
 		refused = peg;
@@ -59,20 +61,29 @@
 		if (!locked) selected = selected === peg ? null : peg;
 	}
 
-	function press(e: PointerEvent, peg: number) {
-		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-		if (!locked && svg) drag.begin(e, svg, peg);
+	function landing(peg: number, offset: Point): number | null {
+		const from = board.pegs.find((p) => p.id === peg);
+		if (!from) return null;
+		const [x, y] = at(from.hole);
+		const hit = nearest(
+			[x + offset[0], y + offset[1]],
+			pegJumps(board, peg),
+			(j) => at(j.to),
+			0.55
+		);
+		return hit?.to ?? null;
 	}
 
-	function release(peg: number, hole: number) {
-		const end = drag.end();
-		if (!end) return;
+	function press(e: PointerEvent, peg: number) {
+		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
+		if (!locked && svg) drag.begin(e, svg, peg, (end) => release(peg, end));
+	}
+
+	function release(peg: number, end: DragEnd<number>) {
 		if (!end.moved) return toggle(peg);
 		selected = null;
-		const [x, y] = at(hole);
-		const drop: Point = [x + end.offset[0], y + end.offset[1]];
-		const hit = nearest(drop, pegJumps(board, peg), (j) => at(j.to), 0.55);
-		if (!hit || !act({ type: 'jump', peg, to: hit.to })) refuse(peg);
+		const to = landing(peg, end.offset);
+		if (to === null || !act({ type: 'jump', peg, to })) refuse(peg);
 	}
 
 	function jumpTo(to: number) {
@@ -113,7 +124,7 @@
 	{#each jumps as jump (jump.to)}
 		{@const [x, y] = at(jump.to)}
 		<g
-			class="target"
+			class={['target', armed === jump.to && 'armed']}
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
@@ -142,9 +153,6 @@
 			aria-label="Peg"
 			aria-pressed={selected === peg.id}
 			onpointerdown={(e) => press(e, peg.id)}
-			onpointermove={(e) => drag.move(e)}
-			onpointerup={() => release(peg.id, peg.hole)}
-			onpointercancel={() => drag.cancel()}
 			onkeydown={(e) => onActivate(e, () => toggle(peg.id))}
 			out:fade={{ duration: 240 }}
 		>

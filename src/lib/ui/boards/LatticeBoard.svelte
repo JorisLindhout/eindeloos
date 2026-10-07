@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { latticeTargets, type CoinAction, type LatticeState } from '../../engines/coins.ts';
 	import { key, toPoint, windowCells, type Cell } from '../../engines/hex.ts';
-	import { Drag, nearest, type Point } from '../drag.svelte.ts';
+	import { Drag, nearest, type DragEnd } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
 	import Coin from '../pieces/Coin.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
@@ -24,6 +24,8 @@
 	});
 	const holding = $derived(drag.item ?? selected);
 	const targets = $derived(holding === null || locked ? [] : latticeTargets(board, holding));
+	/** The cell a dragged coin would land on if released now. */
+	const armed = $derived(drag.moved && drag.item !== null ? landing(drag.item, drag.offset) : null);
 	/** Paint order: the held coin last, so it lifts above its neighbours. */
 	const order = $derived(
 		board.coins.map((_, i) => i).sort((a, b) => Number(a === holding) - Number(b === holding))
@@ -41,19 +43,20 @@
 		selected = selected === coin ? null : coin;
 	}
 
-	function press(e: PointerEvent, coin: number) {
-		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-		if (!locked && svg) drag.begin(e, svg, coin);
+	function landing(coin: number, offset: [number, number]): Cell | null {
+		const [x, y] = toPoint(board.coins[coin]);
+		return nearest([x + offset[0], y + offset[1]], latticeTargets(board, coin), toPoint, 0.62);
 	}
 
-	function release(coin: number) {
-		const end = drag.end();
-		if (!end) return;
+	function press(e: PointerEvent, coin: number) {
+		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
+		if (!locked && svg) drag.begin(e, svg, coin, (end) => release(coin, end));
+	}
+
+	function release(coin: number, end: DragEnd<number>) {
 		if (!end.moved) return toggle(coin);
 		selected = null;
-		const [x, y] = toPoint(board.coins[coin]);
-		const drop: Point = [x + end.offset[0], y + end.offset[1]];
-		const to = nearest(drop, latticeTargets(board, coin), toPoint, 0.62);
+		const to = landing(coin, end.offset);
 		if (!to || !act({ type: 'place', coin, to })) refuse(coin);
 	}
 
@@ -75,7 +78,7 @@
 	{#each targets as cell (key(cell))}
 		{@const [x, y] = toPoint(cell)}
 		<g
-			class="target"
+			class={['target', armed && key(armed) === key(cell) && 'armed']}
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
@@ -103,9 +106,6 @@
 			aria-label="Coin at {key(cell)}"
 			aria-pressed={selected === coin}
 			onpointerdown={(e) => press(e, coin)}
-			onpointermove={(e) => drag.move(e)}
-			onpointerup={() => release(coin)}
-			onpointercancel={() => drag.cancel()}
 			onkeydown={(e) => onActivate(e, () => toggle(coin))}
 		>
 			<ellipse class="shadow cast" cx="0.1" cy="0.2" rx="0.47" ry="0.45" />

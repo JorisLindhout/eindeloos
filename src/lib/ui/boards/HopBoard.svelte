@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { hopTarget, type HopState, type JumpAction } from '../../engines/jump.ts';
-	import { Drag } from '../drag.svelte.ts';
+	import { Drag, type DragEnd } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
 	import { onActivate, type BoardProps } from './types.ts';
 
@@ -31,14 +31,12 @@
 		if (!act({ type: 'hop', piece })) refuse(piece);
 	}
 
-	function press(e: PointerEvent, piece: number) {
+	function press(e: PointerEvent, piece: number, slot: number) {
 		const svg = (e.currentTarget as SVGElement).ownerSVGElement;
-		if (!locked && svg) drag.begin(e, svg, piece);
+		if (!locked && svg) drag.begin(e, svg, piece, (end) => release(piece, slot, end));
 	}
 
-	function release(piece: number, slot: number) {
-		const end = drag.end();
-		if (!end) return;
+	function release(piece: number, slot: number, end: DragEnd<number>) {
 		if (!end.moved) return hop(piece);
 		const target = hopTarget(board, piece);
 		const dropX = slot * SPACING + end.offset[0];
@@ -82,10 +80,7 @@
 			role="button"
 			tabindex="0"
 			aria-label={f === 1 ? 'Walks right' : 'Walks left'}
-			onpointerdown={(e) => press(e, piece.id)}
-			onpointermove={(e) => drag.move(e)}
-			onpointerup={() => release(piece.id, piece.slot)}
-			onpointercancel={() => drag.cancel()}
+			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => hop(piece.id))}
 		>
 			<ellipse class="shadow cast" cx={0.12} cy="0.24" rx="0.42" ry="0.12" />

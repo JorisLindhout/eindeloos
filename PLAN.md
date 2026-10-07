@@ -127,7 +127,7 @@ Some engines can reach a state where the goal is impossible (e.g. peg board with
 | Auto-advance stream on failure | **No** — only a solve advances |
 | User can **Again** at any time | **Yes** — including when stuck or after a misdrop |
 | Within-deal Undo | **No** — not in the product |
-| Soft “stuck” tell | **Optional**, only when `isUnsolvable(state)` is reliable: quiet visual and/or rule line becomes “Again.” Never a modal, never “You lose.” |
+| Soft “stuck” tell | **Optional**, only when `isUnsolvable(state)` is reliable: quiet visual and the rule line becomes a plain fact about the board — “No jumps left.” / “No moves left.” / “Moves spent.” / “Not in two.” / “Not from here.” — with Again as the obvious answer. Never a modal, never a verdict (“You lose.”, “Fail.”). |
 
 Heaven surface: hands stay on the toys; one calm word. Hell structure: Again returns you to the same cell — you were never released.
 
@@ -461,7 +461,7 @@ Late-stream mood is **subtle and asymptotic**, not chaptered.
 ## Open locks (small)
 
 - Exact τ / curves for atmosphere (tune in playtests) — v1 ships τ = 400, settle 1400 → 700 ms, terse copy up to 85%  
-- ~~How aggressive `isUnsolvable` soft-tells are per engine~~ — v1: sticks budget spent, pegs no jumps, hop no moves, coins budget spent or no legal placement. The tell is the rule line reading “Again.”  
+- ~~How aggressive `isUnsolvable` soft-tells are per engine~~ — v1: sticks budget spent, pegs no jumps, hop no moves, coins budget spent or no legal placement. The tell is the rule line stating the fact (`Engine.deadEndText`), e.g. “No jumps left.”  
 - ~~Line-hop facing presentation~~ — two colours plus a subtle lean/notch toward the walking direction  
 - ~~Whether Again is a text label…~~ — one quiet word under the board, always visible
 

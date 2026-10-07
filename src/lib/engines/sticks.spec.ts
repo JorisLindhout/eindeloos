@@ -91,6 +91,14 @@ describe('stick engine', () => {
 		const spent: StickState = { ...s, movesUsed: s.budget };
 		expect(actions(spent).some((a) => sticks.legalMove(spent, a))).toBe(false);
 		expect(sticks.isUnsolvable(spent)).toBe(true);
+		expect(sticks.deadEndText(spent)).toBe('Moves spent.');
+	});
+
+	it('says how short it falls when moves remain but are too few', () => {
+		const { initialState: s } = sticks.deal(SEEDS[0], 0);
+		const short: StickState = { ...s, movesUsed: s.budget - 1 };
+		expect(sticks.isUnsolvable(short)).toBe(true);
+		expect(sticks.deadEndText(short)).toBe('Not in one.');
 	});
 
 	it('round-trips serialization and rejects junk', () => {

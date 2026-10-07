@@ -80,6 +80,33 @@ describe('jump engine', () => {
 			movesUsed: 0
 		};
 		expect(jump.isUnsolvable(stuck)).toBe(true);
+		expect(jump.deadEndText(stuck)).toBe('No jumps left.');
+
+		const doomed: PegState = {
+			...stuck,
+			pegs: [
+				{ id: 0, hole: 0 },
+				{ id: 1, hole: 1 },
+				{ id: 2, hole: 15 }
+			]
+		};
+		expect(pegJumps(doomed, 0).length).toBeGreaterThan(0);
+		expect(jump.isUnsolvable(doomed)).toBe(true);
+		expect(jump.deadEndText(doomed)).toBe('Not from here.');
+
+		const jammed: HopState = {
+			mode: 'line-hop',
+			length: 5,
+			pieces: [
+				{ id: 0, facing: 1, slot: 0 },
+				{ id: 1, facing: 1, slot: 1 },
+				{ id: 2, facing: -1, slot: 2 },
+				{ id: 3, facing: -1, slot: 3 }
+			],
+			movesUsed: 4
+		};
+		expect(jump.isUnsolvable(jammed)).toBe(true);
+		expect(jump.deadEndText(jammed)).toBe('No moves left.');
 	});
 
 	it('only walks forward, and only hops the other flock', () => {

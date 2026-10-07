@@ -17,7 +17,7 @@
 			.map(([k, v]) => `${k}: ${v}`)
 			.join('; ')
 	);
-	const rule = $derived(!game.ready ? '' : game.unsolvable ? 'Again.' : game.rules);
+	const rule = $derived(!game.ready ? '' : (game.deadEnd ?? game.rules));
 	const budget = $derived.by(() => {
 		const s = game.state as { budget?: unknown; movesUsed?: number } | null;
 		if (!game.ready || !s || typeof s.budget !== 'number') return null;

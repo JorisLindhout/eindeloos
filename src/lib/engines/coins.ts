@@ -457,6 +457,13 @@ export const coins: Engine<CoinState, CoinAction> = {
 		return state.coins.every((_, i) => latticeTargets(state, i).length === 0);
 	},
 
+	deadEndText(state) {
+		if (state.mode === 'lattice-touch2' && state.budget !== null) {
+			if (state.movesUsed >= state.budget) return 'Moves spent.';
+		}
+		return 'No moves left.';
+	},
+
 	serialize: (state) => structuredClone(state),
 	deserialize: deserializeCoins
 };

@@ -40,6 +40,8 @@ export interface Engine<S, A> {
 	isSolved(state: S): boolean;
 	/** Only true when the goal is provably out of reach. */
 	isUnsolvable(state: S): boolean;
+	/** The plain fact shown in place of the rule when `isUnsolvable` holds. Never a verdict. */
+	deadEndText(state: S): string;
 	serialize(state: S): unknown;
 	deserialize(data: unknown): S | null;
 }

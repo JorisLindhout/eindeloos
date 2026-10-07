@@ -127,6 +127,7 @@ describe('coin engine', () => {
 		};
 		expect(latticeTargets(state, 0)).toEqual([]);
 		expect(coins.isUnsolvable(state)).toBe(true);
+		expect(coins.deadEndText(state)).toBe('Moves spent.');
 	});
 
 	it('slides and hops on the strip', () => {

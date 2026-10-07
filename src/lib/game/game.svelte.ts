@@ -26,6 +26,8 @@ export class Game {
 
 	engine: AnyEngine = $derived(ENGINES[this.pin.engineId]);
 	unsolvable = $derived(this.ready && !this.settling && this.engine.isUnsolvable(this.state));
+	/** What the rule line says instead, once the board is provably stuck. */
+	deadEnd = $derived(this.unsolvable ? this.engine.deadEndText(this.state) : null);
 	rules = $derived(
 		useTerseRules(this.n) && this.deal.rulesTerse ? this.deal.rulesTerse : this.deal.rulesText
 	);

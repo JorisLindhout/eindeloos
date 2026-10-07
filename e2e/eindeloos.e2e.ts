@@ -94,9 +94,9 @@ test('Again and reload both stay in the same cell', async ({ page }) => {
 	expect(await saved(page)).toMatchObject({ streamIndex: 3, state: before.state });
 });
 
-test('a dead end says Again, quietly', async ({ page }) => {
+test('a dead end states the fact, quietly', async ({ page }) => {
 	await seed(page, { streamIndex: 8, engineId: 'jump', seed: 1, band: 0, state: stuck });
-	await expect(page.getByTestId('rule')).toHaveText('Again.');
+	await expect(page.getByTestId('rule')).toHaveText('No moves left.');
 	await expect(page.getByTestId('again')).toHaveClass(/stuck/);
 	expect((await saved(page)).streamIndex).toBe(8);
 });

@@ -314,6 +314,15 @@ export const jump: Engine<JumpState, JumpAction> = {
 		return !Number.isFinite(hopPar(hopString(state)));
 	},
 
+	deadEndText(state) {
+		if (state.mode === 'peg-remove') {
+			const canJump = state.pegs.some((p) => pegJumps(state, p.id).length > 0);
+			return canJump ? 'Not from here.' : 'No jumps left.';
+		}
+		const canMove = state.pieces.some((p) => hopTarget(state, p.id) !== null);
+		return canMove ? 'Not from here.' : 'No moves left.';
+	},
+
 	serialize: (state) => structuredClone(state),
 	deserialize: deserializeJump
 };

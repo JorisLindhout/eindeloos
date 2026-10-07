@@ -382,6 +382,11 @@ export const sticks: Engine<StickState, StickAction> = {
 		return need > state.budget - state.movesUsed;
 	},
 
+	deadEndText(state) {
+		const left = state.budget - state.movesUsed;
+		return left <= 0 ? 'Moves spent.' : `Not in ${lowerWord(left)}.`;
+	},
+
 	serialize: (state) => structuredClone(state),
 	deserialize: deserializeSticks
 };

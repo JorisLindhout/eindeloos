@@ -100,6 +100,9 @@
 	.stage {
 		--field: color-mix(in oklab, var(--bg), var(--dusk) var(--dim));
 		--floor: color-mix(in oklab, var(--ground), var(--dusk) var(--dim));
+		--shade: color-mix(in oklab, var(--shadow), var(--dusk) var(--dim));
+		--floor-rim: color-mix(in oklab, var(--field) 40%, var(--floor));
+		--floor-deep: color-mix(in oklab, var(--floor) 45%, var(--shade));
 		color: var(--ink);
 		transition: color var(--dur-world) var(--ease);
 	}
@@ -117,14 +120,16 @@
 	}
 
 	.floor {
+		--floor-h: clamp(11.5rem, 23vh, 14.5rem);
 		left: 50%;
-		bottom: -30vh;
+		bottom: calc(var(--floor-h) * -1);
 		z-index: -1;
 		width: 170vmax;
-		height: 64vh;
+		height: calc(var(--floor-h) * 2);
 		translate: -50% 0;
 		border-radius: 50%;
-		background-color: var(--floor);
+		background: linear-gradient(180deg, var(--floor) 0%, var(--floor-deep) 52%);
+		box-shadow: inset 0 7px 0 var(--floor-rim);
 	}
 
 	.brand {
@@ -177,8 +182,10 @@
 	.foot {
 		display: grid;
 		justify-items: center;
+		align-content: center;
 		gap: var(--space-2);
 		min-height: 7.5rem;
+		padding-top: var(--space-3);
 	}
 
 	.rule {

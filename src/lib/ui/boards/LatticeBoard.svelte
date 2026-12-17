@@ -99,7 +99,7 @@
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
-			aria-label={COPY.a11y.placeHere}
+			aria-label={COPY.a11y.placeAt(key(cell))}
 			onclick={() => place(cell)}
 			onkeydown={(e) => onActivate(e, () => place(cell))}
 		>

@@ -156,7 +156,7 @@
 			style:transform="translate({x}px, {y}px) rotate({vertical ? 90 : 0}deg)"
 			role="button"
 			tabindex="0"
-			aria-label={COPY.a11y.layHere}
+			aria-label={COPY.a11y.layAt(edge)}
 			onclick={() => moveTo(edge)}
 			onkeydown={(e) => onActivate(e, () => moveTo(edge))}
 		>
@@ -178,7 +178,7 @@
 			style:transform={place(stick.edge, drag.item === stick.id ? drag.offset : undefined)}
 			role="button"
 			tabindex="0"
-			aria-label={relocating ? COPY.a11y.stick : COPY.a11y.stickRemove}
+			aria-label={COPY.a11y.stickAt(stick.edge, relocating)}
 			aria-pressed={selected === stick.id}
 			onpointerdown={(e) => press(e, stick.id, stick.edge)}
 			onkeydown={(e) => onActivate(e, () => tap(stick.id))}

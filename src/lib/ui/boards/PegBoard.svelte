@@ -120,7 +120,16 @@
 
 	{#if board.mark !== null}
 		{@const [mx, my] = at(board.mark)}
-		<circle class="mark" cx={mx} cy={my} r="0.36" fill="none" stroke={FLAG} />
+		<circle
+			class="mark"
+			cx={mx}
+			cy={my}
+			r="0.36"
+			fill="none"
+			stroke={FLAG}
+			role="img"
+			aria-label={COPY.a11y.markedHole(board.mark + 1)}
+		/>
 	{/if}
 
 	{#each jumps as jump (jump.to)}
@@ -130,7 +139,7 @@
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
-			aria-label={COPY.a11y.jumpHere}
+			aria-label={COPY.a11y.jumpTo(jump.to + 1, jump.to === board.mark)}
 			onclick={() => jumpTo(jump.to)}
 			onkeydown={(e) => onActivate(e, () => jumpTo(jump.to))}
 		>
@@ -152,7 +161,7 @@
 			style:transform="translate({x + dx}px, {y + dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label={COPY.a11y.peg}
+			aria-label={COPY.a11y.pegAt(peg.hole + 1)}
 			aria-pressed={selected === peg.id}
 			onpointerdown={(e) => press(e, peg.id)}
 			onkeydown={(e) => onActivate(e, () => toggle(peg.id))}

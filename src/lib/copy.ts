@@ -89,20 +89,22 @@ export const COPY = {
 		movesLeft: (left: number, total: number) =>
 			`${left} of ${total} move${total === 1 ? '' : 's'} left`,
 		coins: 'Coins',
-		placeHere: 'Place here',
+		placeAt: (cellKey: string) => `Place at ${cellKey}`,
 		coinAt: (cellKey: string) => `Coin at ${cellKey}`,
 		coinsInRow: 'Coins in a row',
-		orangeCoin: 'Orange coin',
-		blueCoin: 'Blue coin',
+		coinInSlot: (color: 'orange' | 'blue', slot: number) =>
+			`${color === 'orange' ? 'Orange' : 'Blue'} coin, slot ${slot}`,
 		pegs: 'Pegs',
-		jumpHere: 'Jump here',
-		peg: 'Peg',
+		jumpTo: (hole: number, marked: boolean) =>
+			marked ? `Jump to marked hole ${hole}` : `Jump to hole ${hole}`,
+		pegAt: (hole: number) => `Peg at hole ${hole}`,
+		markedHole: (hole: number) => `Goal mark at hole ${hole}`,
 		twoFlocks: 'Two flocks in a row',
-		walksRight: 'Walks right',
-		walksLeft: 'Walks left',
+		flockInSlot: (facing: 1 | -1, slot: number) =>
+			`${facing === 1 ? 'Walks right' : 'Walks left'}, slot ${slot}`,
 		sticks: 'Sticks',
-		layHere: 'Lay it here',
-		stick: 'Stick',
-		stickRemove: 'Stick, remove'
+		layAt: (edge: string) => `Lay stick at ${edge}`,
+		stickAt: (edge: string, relocating: boolean) =>
+			relocating ? `Stick at ${edge}` : `Stick at ${edge}, remove`
 	}
 } as const;

@@ -71,7 +71,7 @@
 			style:transform="translate({piece.slot * SPACING + dx}px, {dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label={f === 1 ? COPY.a11y.walksRight : COPY.a11y.walksLeft}
+			aria-label={COPY.a11y.flockInSlot(f, piece.slot + 1)}
 			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => hop(piece.id))}
 		>

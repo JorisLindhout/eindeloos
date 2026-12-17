@@ -69,7 +69,7 @@
 			style:transform="translate({piece.slot * SPACING + dx}px, {dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label={piece.color === 0 ? COPY.a11y.orangeCoin : COPY.a11y.blueCoin}
+			aria-label={COPY.a11y.coinInSlot(piece.color === 0 ? 'orange' : 'blue', piece.slot + 1)}
 			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => slide(piece.id))}
 		>

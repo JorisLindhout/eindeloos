@@ -39,7 +39,11 @@
 	.again:focus-visible {
 		opacity: var(--o-hover);
 		background: color-mix(in oklab, var(--ink) var(--wash), transparent);
-		outline: none;
+	}
+
+	.again:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
 	}
 
 	.again:disabled {

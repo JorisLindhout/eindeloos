@@ -124,6 +124,12 @@ body {
 	fill: var(--shadow);
 }
 
+.piece:focus-visible,
+.target:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
 .piece:focus-visible .lift {
 	transform: scale(1.07);
 }

@@ -7,8 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Eindeloos</title>
-	<meta name="description" content="A quiet place with small puzzles." />
+	<title>eindeloos</title>
 	<meta name="theme-color" content={PALETTES.coins.bg} />
 </svelte:head>
 

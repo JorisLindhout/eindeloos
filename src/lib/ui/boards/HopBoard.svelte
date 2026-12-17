@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { COPY } from '../../copy.ts';
 	import { hopTarget, type HopState, type JumpAction } from '../../engines/jump.ts';
 	import { Drag, type DragEnd } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
@@ -49,7 +50,7 @@
 	{viewBox}
 	class="board-svg"
 	role="group"
-	aria-label="Two flocks in a row"
+	aria-label={COPY.a11y.twoFlocks}
 	data-testid="board-hop"
 >
 	<defs>
@@ -79,7 +80,7 @@
 			style:transform="translate({piece.slot * SPACING + dx}px, {dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label={f === 1 ? 'Walks right' : 'Walks left'}
+			aria-label={f === 1 ? COPY.a11y.walksRight : COPY.a11y.walksLeft}
 			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => hop(piece.id))}
 		>

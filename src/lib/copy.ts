@@ -1,0 +1,101 @@
+const WORDS = [
+	'Zero',
+	'One',
+	'Two',
+	'Three',
+	'Four',
+	'Five',
+	'Six',
+	'Seven',
+	'Eight',
+	'Nine',
+	'Ten'
+];
+
+/** "Three" */
+export const word = (n: number): string => WORDS[n] ?? String(n);
+
+/** "three" */
+export const lowerWord = (n: number): string => word(n).toLowerCase();
+
+export const sentence = (...parts: (string | false | null | undefined)[]): string =>
+	parts.filter(Boolean).join(' ');
+
+/** All user-facing copy: UI chrome, puzzle rules, dead-end notices, and accessibility labels. */
+export const COPY = {
+	ui: {
+		brand: 'Eindeloos',
+		again: 'Again',
+		debug: 'Debug'
+	},
+	coins: {
+		law: 'Touch two.',
+		moves: (n: number) => `${word(n)} moves.`,
+		goals: {
+			line: 'Make a line.',
+			touchAll: 'Each touches two.',
+			invert: 'Turn it over.',
+			shapes: {
+				diamond: 'Make a diamond.',
+				triangle: 'Make a triangle.',
+				ring: 'Make a ring.',
+				hexagon: 'Make a hexagon.'
+			}
+		},
+		strip: {
+			rules: 'Slide or hop. Swap sides.',
+			rulesTerse: 'Swap sides.'
+		},
+		deadEnd: {
+			movesSpent: 'Moves spent.',
+			noMoves: 'No moves left.'
+		}
+	},
+	sticks: {
+		law: (mode: 'remove' | 'relocate', budget: number) =>
+			`${mode === 'remove' ? 'Remove' : 'Move'} ${lowerWord(budget)}.`,
+		noStrays: 'No strays.',
+		goals: {
+			flipH: 'Face the other way.',
+			flipV: 'Upside down.',
+			squares: (count: number) => `${word(count)} small square${count === 1 ? '' : 's'}.`
+		},
+		deadEnd: {
+			movesSpent: 'Moves spent.',
+			notIn: (left: number) => `Not in ${lowerWord(left)}.`
+		}
+	},
+	jump: {
+		peg: {
+			law: 'Jump and remove.',
+			goal: 'One left.',
+			goalMarked: 'One left, on the mark.',
+			deadEndNoJumps: 'No jumps left.',
+			deadEndBlocked: 'Not from here.'
+		},
+		hop: {
+			rules: 'Forward only. Slide or hop. Swap sides.',
+			rulesTerse: 'Forward only. Swap sides.',
+			deadEndNoMoves: 'No moves left.',
+			deadEndBlocked: 'Not from here.'
+		}
+	},
+	a11y: {
+		coins: 'Coins',
+		placeHere: 'Place here',
+		coinAt: (cellKey: string) => `Coin at ${cellKey}`,
+		coinsInRow: 'Coins in a row',
+		orangeCoin: 'Orange coin',
+		blueCoin: 'Blue coin',
+		pegs: 'Pegs',
+		jumpHere: 'Jump here',
+		peg: 'Peg',
+		twoFlocks: 'Two flocks in a row',
+		walksRight: 'Walks right',
+		walksLeft: 'Walks left',
+		sticks: 'Sticks',
+		layHere: 'Lay it here',
+		stick: 'Stick',
+		stickRemove: 'Stick, remove'
+	}
+} as const;

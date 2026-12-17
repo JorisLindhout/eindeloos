@@ -1,6 +1,6 @@
+import { COPY, sentence } from '../copy.ts';
 import { Rng } from '../core/rng.ts';
 import type { Band, Deal, Engine } from '../core/types.ts';
-import { lowerWord, sentence, word } from './copy.ts';
 import { STICK_RECIPES, type StickRecipe } from './sticks.goals.ts';
 
 /**
@@ -266,7 +266,7 @@ function trySetup(recipe: StickRecipe, rng: Rng): StickSetup | null {
 		return {
 			edges,
 			goal,
-			goalText: flip === 'h' ? 'Face the other way.' : 'Upside down.',
+			goalText: flip === 'h' ? COPY.sticks.goals.flipH : COPY.sticks.goals.flipV,
 			kind: 'A10',
 			budget
 		};
@@ -284,7 +284,7 @@ function trySetup(recipe: StickRecipe, rng: Rng): StickSetup | null {
 	return {
 		edges,
 		goal: { kind: 'squares', count },
-		goalText: `${word(count)} small square${count === 1 ? '' : 's'}.`,
+		goalText: COPY.sticks.goals.squares(count),
 		kind: recipe.kind === 'remove' ? 'A09' : budget >= 3 ? 'A08' : 'A07',
 		budget
 	};
@@ -303,9 +303,8 @@ function dealSticks(seed: number, band: Band): Deal<StickState> {
 		while (!setup) setup = trySetup(recipe, rng);
 	}
 	const mode = recipe.kind === 'remove' ? 'remove' : 'relocate';
-	const verb = mode === 'remove' ? 'Remove' : 'Move';
-	const law = `${verb} ${lowerWord(setup.budget)}.`;
-	const strays = setup.goal.kind === 'squares' && 'No strays.';
+	const law = COPY.sticks.law(mode, setup.budget);
+	const strays = setup.goal.kind === 'squares' && COPY.sticks.noStrays;
 	const sticks = rng.shuffle([...setup.edges]).map((edge, id) => ({ id, edge }));
 	return {
 		initialState: {
@@ -384,7 +383,7 @@ export const sticks: Engine<StickState, StickAction> = {
 
 	deadEndText(state) {
 		const left = state.budget - state.movesUsed;
-		return left <= 0 ? 'Moves spent.' : `Not in ${lowerWord(left)}.`;
+		return left <= 0 ? COPY.sticks.deadEnd.movesSpent : COPY.sticks.deadEnd.notIn(left);
 	},
 
 	serialize: (state) => structuredClone(state),

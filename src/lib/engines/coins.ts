@@ -1,16 +1,15 @@
+import { COPY, sentence } from '../copy.ts';
 import { Rng } from '../core/rng.ts';
 import type { Band, Deal, Engine } from '../core/types.ts';
 import {
 	COIN_RECIPES,
 	downTriangle,
 	INVERT_PAR,
-	SHAPE_COPY,
 	SHAPES,
 	upTriangle,
 	type LatticeRecipe,
 	type StripRecipe
 } from './coins.goals.ts';
-import { sentence, word } from './copy.ts';
 import {
 	canonical,
 	centre,
@@ -273,7 +272,7 @@ function setupLattice(recipe: LatticeRecipe, band: Band, rng: Rng): LatticeSetup
 					goal,
 					radius,
 					budget: budgetFor(recipe.scramble),
-					goalText: 'Make a line.',
+					goalText: COPY.coins.goals.line,
 					kind: 'A01',
 					par: recipe.scramble
 				}
@@ -290,7 +289,7 @@ function setupLattice(recipe: LatticeRecipe, band: Band, rng: Rng): LatticeSetup
 					goal,
 					radius,
 					budget: budgetFor(recipe.scramble),
-					goalText: SHAPE_COPY[recipe.shape],
+					goalText: COPY.coins.goals.shapes[recipe.shape],
 					kind: recipe.shape === 'ring' ? 'A12' : 'A02',
 					par: recipe.scramble
 				}
@@ -306,7 +305,7 @@ function setupLattice(recipe: LatticeRecipe, band: Band, rng: Rng): LatticeSetup
 					goal,
 					radius,
 					budget: budgetFor(recipe.scramble),
-					goalText: 'Each touches two.',
+					goalText: COPY.coins.goals.touchAll,
 					kind: 'A05',
 					par: recipe.scramble
 				}
@@ -321,7 +320,7 @@ function setupLattice(recipe: LatticeRecipe, band: Band, rng: Rng): LatticeSetup
 				goal: { kind: 'shape', target: canonical(target, false), rotate: false },
 				radius,
 				budget: INVERT_PAR[recipe.side],
-				goalText: 'Turn it over.',
+				goalText: COPY.coins.goals.invert,
 				kind: 'A03',
 				par: INVERT_PAR[recipe.side]
 			};
@@ -347,8 +346,8 @@ function dealStrip(recipe: StripRecipe, band: Band, rng: Rng): Deal<StripState> 
 	});
 	return {
 		initialState: { mode: 'strip-slide', length, pieces, movesUsed: 0 },
-		rulesText: 'Slide or hop. Swap sides.',
-		rulesTerse: 'Swap sides.',
+		rulesText: COPY.coins.strip.rules,
+		rulesTerse: COPY.coins.strip.rulesTerse,
 		meta: { kind: 'A04', band, par: stripPar(arrangement) }
 	};
 }
@@ -361,7 +360,7 @@ function dealCoins(seed: number, band: Band): Deal<CoinState> {
 	const setup =
 		setupLattice(recipe, band, rng) ??
 		setupLattice({ kind: 'line', coins: 4, scramble: 2 }, 0, rng)!;
-	const budgetText = setup.budget !== null && `${word(setup.budget)} moves.`;
+	const budgetText = setup.budget !== null && COPY.coins.moves(setup.budget);
 	return {
 		initialState: {
 			mode: 'lattice-touch2',
@@ -372,7 +371,7 @@ function dealCoins(seed: number, band: Band): Deal<CoinState> {
 			movesUsed: 0,
 			tint: rng.int(0, TINTS - 1)
 		},
-		rulesText: sentence('Touch two.', setup.goalText, budgetText),
+		rulesText: sentence(COPY.coins.law, setup.goalText, budgetText),
 		rulesTerse: sentence(setup.goalText, budgetText),
 		meta: { kind: setup.kind, band, par: setup.par }
 	};
@@ -459,9 +458,9 @@ export const coins: Engine<CoinState, CoinAction> = {
 
 	deadEndText(state) {
 		if (state.mode === 'lattice-touch2' && state.budget !== null) {
-			if (state.movesUsed >= state.budget) return 'Moves spent.';
+			if (state.movesUsed >= state.budget) return COPY.coins.deadEnd.movesSpent;
 		}
-		return 'No moves left.';
+		return COPY.coins.deadEnd.noMoves;
 	},
 
 	serialize: (state) => structuredClone(state),

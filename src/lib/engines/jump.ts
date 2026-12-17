@@ -1,6 +1,6 @@
+import { COPY, sentence } from '../copy.ts';
 import { Rng } from '../core/rng.ts';
 import type { Band, Deal, Engine } from '../core/types.ts';
-import { sentence } from './copy.ts';
 import { BOARDS, JUMP_RECIPES, type BoardName, type JumpRecipe } from './jump.boards.ts';
 
 export interface Peg {
@@ -191,11 +191,11 @@ function dealPeg(
 		if (pegs.size === want + 1) break;
 	}
 	const pegs = rng.shuffle([...best]).map((hole, id) => ({ id, hole }));
-	const goal = mark === null ? 'One left.' : 'One left, on the mark.';
+	const goal = mark === null ? COPY.jump.peg.goal : COPY.jump.peg.goalMarked;
 	const kind = recipe.board === 'plus' ? 'B02' : recipe.board.startsWith('tri') ? 'B05' : 'B01';
 	return {
 		initialState: { mode: 'peg-remove', board: recipe.board, pegs, mark, movesUsed: 0 },
-		rulesText: sentence('Jump and remove.', goal),
+		rulesText: sentence(COPY.jump.peg.law, goal),
 		rulesTerse: goal,
 		meta: { kind, band, par: pegs.length - 1 }
 	};
@@ -223,8 +223,8 @@ function dealHop(
 	});
 	return {
 		initialState: { mode: 'line-hop', length: arrangement.length, pieces, movesUsed: 0 },
-		rulesText: 'Forward only. Slide or hop. Swap sides.',
-		rulesTerse: 'Forward only. Swap sides.',
+		rulesText: COPY.jump.hop.rules,
+		rulesTerse: COPY.jump.hop.rulesTerse,
 		meta: {
 			kind: recipe.right + recipe.left > 6 ? 'B04' : 'B03',
 			band,
@@ -317,10 +317,10 @@ export const jump: Engine<JumpState, JumpAction> = {
 	deadEndText(state) {
 		if (state.mode === 'peg-remove') {
 			const canJump = state.pegs.some((p) => pegJumps(state, p.id).length > 0);
-			return canJump ? 'Not from here.' : 'No jumps left.';
+			return canJump ? COPY.jump.peg.deadEndBlocked : COPY.jump.peg.deadEndNoJumps;
 		}
 		const canMove = state.pieces.some((p) => hopTarget(state, p.id) !== null);
-		return canMove ? 'Not from here.' : 'No moves left.';
+		return canMove ? COPY.jump.hop.deadEndBlocked : COPY.jump.hop.deadEndNoMoves;
 	},
 
 	serialize: (state) => structuredClone(state),

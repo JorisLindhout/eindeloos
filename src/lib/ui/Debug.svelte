@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { COPY } from '../copy.ts';
 	import type { Game } from '../game/game.svelte.ts';
 
 	let { game }: { game: Game } = $props();
@@ -11,7 +12,7 @@
 
 <svelte:window {onkeydown} />
 
-<aside class="debug" aria-label="Debug">
+<aside class="debug" aria-label={COPY.ui.debug}>
 	<dl>
 		<dt>n</dt>
 		<dd>{game.n}</dd>

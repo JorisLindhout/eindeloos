@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { COPY } from '../../copy.ts';
 	import { latticeTargets, type CoinAction, type LatticeState } from '../../engines/coins.ts';
 	import { key, toPoint, windowCells, type Cell } from '../../engines/hex.ts';
 	import { Drag, nearest, type DragEnd } from '../drag.svelte.ts';
@@ -84,7 +85,13 @@
 	}
 </script>
 
-<svg {viewBox} class="board-svg" role="group" aria-label="Coins" data-testid="board-coins">
+<svg
+	{viewBox}
+	class="board-svg"
+	role="group"
+	aria-label={COPY.a11y.coins}
+	data-testid="board-coins"
+>
 	{#each targets as cell (key(cell))}
 		{@const [x, y] = toPoint(cell)}
 		<g
@@ -92,7 +99,7 @@
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
-			aria-label="Place here"
+			aria-label={COPY.a11y.placeHere}
 			onclick={() => place(cell)}
 			onkeydown={(e) => onActivate(e, () => place(cell))}
 		>
@@ -113,7 +120,7 @@
 			style:transform={position(coin)}
 			role="button"
 			tabindex="0"
-			aria-label="Coin at {key(cell)}"
+			aria-label={COPY.a11y.coinAt(key(cell))}
 			aria-pressed={selected === coin}
 			onpointerdown={(e) => press(e, coin)}
 			onkeydown={(e) => onActivate(e, () => toggle(coin))}

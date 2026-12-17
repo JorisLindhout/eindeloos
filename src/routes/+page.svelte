@@ -3,6 +3,7 @@
 	import { fade } from 'svelte/transition';
 	import { browser, dev } from '$app/env';
 	import { page } from '$app/state';
+	import { COPY } from '#lib/copy.ts';
 	import { settleMs, stageVars } from '#lib/core/atmosphere.ts';
 	import { Game } from '#lib/game/game.svelte.ts';
 	import Cell from '#lib/ui/Cell.svelte';
@@ -37,7 +38,7 @@
 	<div class="sky" aria-hidden="true"></div>
 	<div class="floor" aria-hidden="true"></div>
 
-	<h1 class="brand">Eindeloos</h1>
+	<h1 class="brand">{COPY.ui.brand}</h1>
 
 	<div class="play">
 		{#if game.ready}
@@ -76,7 +77,7 @@
 			disabled={!game.ready || game.settling}
 			onclick={() => game.again()}
 		>
-			Again
+			{COPY.ui.again}
 		</button>
 	</div>
 

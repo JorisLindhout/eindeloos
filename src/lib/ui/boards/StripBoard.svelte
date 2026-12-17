@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { COPY } from '../../copy.ts';
 	import { stripTarget, type CoinAction, type StripState } from '../../engines/coins.ts';
 	import { Drag, type DragEnd } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
@@ -44,7 +45,13 @@
 	}
 </script>
 
-<svg {viewBox} class="board-svg" role="group" aria-label="Coins in a row" data-testid="board-strip">
+<svg
+	{viewBox}
+	class="board-svg"
+	role="group"
+	aria-label={COPY.a11y.coinsInRow}
+	data-testid="board-strip"
+>
 	{#each { length: board.length }, slot (slot)}
 		<circle class="socket" cx={slot * SPACING} cy="0.12" r="0.5" fill={P.board.hole} />
 	{/each}
@@ -62,7 +69,7 @@
 			style:transform="translate({piece.slot * SPACING + dx}px, {dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label="{piece.color === 0 ? 'Orange' : 'Blue'} coin"
+			aria-label={piece.color === 0 ? COPY.a11y.orangeCoin : COPY.a11y.blueCoin}
 			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => slide(piece.id))}
 		>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { COPY } from '../../copy.ts';
 	import { BOARDS } from '../../engines/jump.boards.ts';
 	import { pegJumps, type JumpAction, type PegState } from '../../engines/jump.ts';
 	import { Drag, nearest, type DragEnd, type Point } from '../drag.svelte.ts';
@@ -95,7 +96,7 @@
 	}
 </script>
 
-<svg {viewBox} class="board-svg" role="group" aria-label="Pegs" data-testid="board-pegs">
+<svg {viewBox} class="board-svg" role="group" aria-label={COPY.a11y.pegs} data-testid="board-pegs">
 	{#snippet slab(dx: number, dy: number, colour: string)}
 		<g fill={colour} stroke={colour} stroke-width={SLAB * 2} stroke-linecap="round">
 			{#each layout.holes as hole (hole.id)}
@@ -129,7 +130,7 @@
 			style:transform="translate({x}px, {y}px)"
 			role="button"
 			tabindex="0"
-			aria-label="Jump here"
+			aria-label={COPY.a11y.jumpHere}
 			onclick={() => jumpTo(jump.to)}
 			onkeydown={(e) => onActivate(e, () => jumpTo(jump.to))}
 		>
@@ -151,7 +152,7 @@
 			style:transform="translate({x + dx}px, {y + dy}px)"
 			role="button"
 			tabindex="0"
-			aria-label="Peg"
+			aria-label={COPY.a11y.peg}
 			aria-pressed={selected === peg.id}
 			onpointerdown={(e) => press(e, peg.id)}
 			onkeydown={(e) => onActivate(e, () => toggle(peg.id))}

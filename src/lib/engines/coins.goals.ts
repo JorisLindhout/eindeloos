@@ -23,13 +23,6 @@ export const SHAPES = {
 
 export type ShapeName = keyof typeof SHAPES;
 
-export const SHAPE_COPY: Record<ShapeName, string> = {
-	diamond: 'Make a diamond.',
-	triangle: 'Make a triangle.',
-	ring: 'Make a ring.',
-	hexagon: 'Make a hexagon.'
-};
-
 export const upTriangle = triangle;
 export const downTriangle = (side: number): Cell[] => triangle(side).map(rotate60);
 

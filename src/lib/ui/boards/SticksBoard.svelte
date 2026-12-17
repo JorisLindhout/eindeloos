@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { COPY } from '../../copy.ts';
 	import {
 		emptyEdges,
 		parseEdge,
@@ -122,7 +123,13 @@
 	}
 </script>
 
-<svg {viewBox} class="board-svg" role="group" aria-label="Sticks" data-testid="board-sticks">
+<svg
+	{viewBox}
+	class="board-svg"
+	role="group"
+	aria-label={COPY.a11y.sticks}
+	data-testid="board-sticks"
+>
 	<defs>
 		<linearGradient id="{uid}-joint" x1="0" y1="0" x2="0" y2="1">
 			<stop offset="0.5" stop-color={node.side} />
@@ -148,7 +155,7 @@
 			style:transform="translate({x}px, {y}px) rotate({vertical ? 90 : 0}deg)"
 			role="button"
 			tabindex="0"
-			aria-label="Lay it here"
+			aria-label={COPY.a11y.layHere}
 			onclick={() => moveTo(edge)}
 			onkeydown={(e) => onActivate(e, () => moveTo(edge))}
 		>
@@ -170,7 +177,7 @@
 			style:transform={place(stick.edge, drag.item === stick.id ? drag.offset : undefined)}
 			role="button"
 			tabindex="0"
-			aria-label={relocating ? 'Stick' : 'Stick, remove'}
+			aria-label={relocating ? COPY.a11y.stick : COPY.a11y.stickRemove}
 			aria-pressed={selected === stick.id}
 			onpointerdown={(e) => press(e, stick.id, stick.edge)}
 			onkeydown={(e) => onActivate(e, () => tap(stick.id))}

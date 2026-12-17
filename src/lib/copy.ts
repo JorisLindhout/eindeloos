@@ -28,6 +28,11 @@ export const COPY = {
 		again: 'Again',
 		debug: 'Debug'
 	},
+	error: {
+		notFound: 'Nothing here.',
+		generic: 'Something went wrong.',
+		back: 'Back to the puzzle'
+	},
 	coins: {
 		law: 'Touch two.',
 		moves: (n: number) => `${word(n)} moves.`,

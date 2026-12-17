@@ -6,6 +6,8 @@
 	import { COPY } from '#lib/copy.ts';
 	import { settleMs, stageVars } from '#lib/core/atmosphere.ts';
 	import { Game } from '#lib/game/game.svelte.ts';
+	import AgainButton from '#lib/ui/AgainButton.svelte';
+	import BudgetPips from '#lib/ui/BudgetPips.svelte';
 	import Cell from '#lib/ui/Cell.svelte';
 	import Debug from '#lib/ui/Debug.svelte';
 	import { FADE } from '#lib/ui/motion.ts';
@@ -62,23 +64,17 @@
 		{/key}
 		<p class="sr-only" aria-live="polite">{rule}</p>
 
-		<div class="budget" aria-hidden="true">
-			{#if budget}
-				{#each { length: budget.total }, i (i)}
-					<span class={['pip', i < budget.left && 'left']}></span>
-				{/each}
-			{/if}
-		</div>
+		{#if budget}
+			<BudgetPips total={budget.total} left={budget.left} />
+		{:else}
+			<div class="budget-slot" aria-hidden="true"></div>
+		{/if}
 
-		<button
-			type="button"
-			class={['again', game.unsolvable && 'stuck']}
-			data-testid="again"
+		<AgainButton
+			stuck={game.unsolvable}
 			disabled={!game.ready || game.settling}
 			onclick={() => game.again()}
-		>
-			{COPY.ui.again}
-		</button>
+		/>
 	</div>
 
 	{#if debug}
@@ -202,67 +198,8 @@
 		line-height: 1.35;
 	}
 
-	.budget {
-		display: flex;
-		gap: var(--pip);
+	.budget-slot {
 		height: calc(var(--pip) + 1px);
-	}
-
-	.pip {
-		width: var(--pip);
-		height: var(--pip);
-		border-radius: 50%;
-		border: 1.5px solid var(--ink);
-		opacity: var(--o-quiet);
-		transition:
-			background var(--dur-quick) var(--ease),
-			opacity var(--dur-quick) var(--ease);
-	}
-
-	.pip.left {
-		background: var(--ink);
-	}
-
-	.again {
-		margin-top: var(--space-1);
-		padding: var(--space-2) var(--space-3);
-		border: 0;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--ink);
-		font: inherit;
-		font-size: var(--text-control);
-		font-weight: var(--weight-control);
-		letter-spacing: var(--track-label);
-		opacity: var(--o-quiet);
-		cursor: pointer;
-		transition:
-			opacity var(--dur-quick) var(--ease),
-			background var(--dur-quick) var(--ease);
-	}
-
-	.again:hover,
-	.again:focus-visible {
-		opacity: var(--o-hover);
-		background: color-mix(in oklab, var(--ink) var(--wash), transparent);
-		outline: none;
-	}
-
-	.again:disabled {
-		cursor: default;
-		opacity: var(--o-ghost);
-	}
-
-	.again.stuck {
-		opacity: var(--o-lit);
-		background: color-mix(in oklab, var(--ink) var(--wash), transparent);
-		animation: breathe 2.4s ease-in-out 2;
-	}
-
-	@keyframes breathe {
-		50% {
-			background: color-mix(in oklab, var(--ink) var(--wash-strong), transparent);
-		}
 	}
 
 	.sr-only {
@@ -275,8 +212,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.board.settling,
-		.again.stuck {
+		.board.settling {
 			animation: none;
 		}
 	}

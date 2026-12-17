@@ -86,6 +86,8 @@ export const COPY = {
 		}
 	},
 	a11y: {
+		movesLeft: (left: number, total: number) =>
+			`${left} of ${total} move${total === 1 ? '' : 's'} left`,
 		coins: 'Coins',
 		placeHere: 'Place here',
 		coinAt: (cellKey: string) => `Coin at ${cellKey}`,

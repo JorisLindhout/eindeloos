@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { COPY } from '../copy.ts';
+
 	let { total, left }: { total: number; left: number } = $props();
 </script>
 
-<div class="budget" aria-hidden="true">
+<div class="budget" role="status" aria-label={COPY.a11y.movesLeft(left, total)}>
 	{#each { length: total }, i (i)}
-		<span class={['pip', i < left && 'left']}></span>
+		<span class={['pip', i < left && 'left']} aria-hidden="true"></span>
 	{/each}
 </div>
 

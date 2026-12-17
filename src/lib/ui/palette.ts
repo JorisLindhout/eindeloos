@@ -1,3 +1,5 @@
+import { ATMOSPHERE_TAU, MAX_DIM } from '../core/atmosphere.ts';
+import { STORAGE_KEY } from '../core/persistence.ts';
 import type { EngineId } from '../core/types.ts';
 
 /** One material in three values: lit face, side face, and the shaded end of the side. */
@@ -78,4 +80,13 @@ export function paletteVars(p: Palette): Record<string, string> {
 		'--ink': p.ink,
 		'--marker': p.marker
 	};
+}
+
+/**
+ * Tiny inline script for `<svelte:head>` that applies the saved world's CSS custom properties
+ * to `:root` before first paint, preventing a flash of the default (`coins`) palette on reload.
+ */
+export function bootWorldScript(): string {
+	const map = Object.fromEntries(Object.entries(PALETTES).map(([id, p]) => [id, paletteVars(p)]));
+	return `(function(){try{var s=JSON.parse(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||'null');if(!s)return;var p=${JSON.stringify(map)}[s.engineId];if(!p)return;var r=document.documentElement.style;for(var k in p)r.setProperty(k,p[k]);if(typeof s.streamIndex==='number'&&s.streamIndex>=0){var d=((1-Math.exp(-s.streamIndex/${ATMOSPHERE_TAU}))*${MAX_DIM}).toFixed(1)+'%';r.setProperty('--dim',d);}var m=document.querySelector('meta[name="theme-color"]');if(m&&p['--bg'])m.setAttribute('content',p['--bg']);}catch(e){}})();`;
 }

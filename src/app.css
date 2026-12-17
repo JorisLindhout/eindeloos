@@ -9,6 +9,7 @@
 	--shadow: #0a1433;
 	/* What every world sinks toward as the stream goes on (see atmosphere.ts). */
 	--dusk: #07090d;
+	--dim: 0%;
 	/* Ink laid over the field as a translucent wash. */
 	--wash: 14%;
 	--wash-strong: 30%;

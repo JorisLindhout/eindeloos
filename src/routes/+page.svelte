@@ -11,10 +11,18 @@
 	import Cell from '#lib/ui/Cell.svelte';
 	import Debug from '#lib/ui/Debug.svelte';
 	import { FADE } from '#lib/ui/motion.ts';
-	import { PALETTES, paletteVars } from '#lib/ui/palette.ts';
+	import { bootWorldScript, PALETTES, paletteVars } from '#lib/ui/palette.ts';
+
+	const bootScript = ['<script>', bootWorldScript(), '</', 'script>'].join('');
 
 	const game = new Game(browser ? localStorage : undefined);
 	onMount(() => game.load());
+
+	$effect(() => {
+		if (!game.ready) return;
+		const meta = document.querySelector('meta[name="theme-color"]');
+		meta?.setAttribute('content', PALETTES[game.pin.engineId].bg);
+	});
 
 	const world = $derived(
 		Object.entries({ ...paletteVars(PALETTES[game.pin.engineId]), ...stageVars(game.n) })
@@ -30,9 +38,14 @@
 	const debug = $derived(dev && browser && page.url.searchParams.has('debug'));
 </script>
 
+<svelte:head>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html bootScript}
+</svelte:head>
+
 <main
 	class="stage"
-	style={world}
+	style={game.ready ? world : undefined}
 	style:--settle="{settleMs(game.n)}ms"
 	data-ready={game.ready}
 	data-settling={game.settling}
@@ -108,12 +121,19 @@
 		--floor-rim: color-mix(in oklab, var(--field) 40%, var(--floor));
 		--floor-deep: color-mix(in oklab, var(--floor) 45%, var(--shade));
 		color: var(--ink);
+	}
+
+	.stage[data-ready='true'] {
 		transition: color var(--dur-world) var(--ease);
 	}
 
 	.sky,
 	.floor {
 		position: absolute;
+	}
+
+	.stage[data-ready='true'] .sky,
+	.stage[data-ready='true'] .floor {
 		transition: background-color var(--dur-world) var(--ease);
 	}
 
@@ -219,6 +239,13 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.stage[data-ready='true'],
+		.stage[data-ready='true'] .sky,
+		.stage[data-ready='true'] .floor,
+		.board {
+			transition: none;
+		}
+
 		.board.settling {
 			animation: none;
 		}

@@ -1,4 +1,4 @@
-# Eindeloos
+# eindeloos
 
 An endless puzzle stream dressed as heaven. Solve a board and the next one arrives. There is no index, no back and no skip. **Again** restarts the same board. See [PLAN.md](PLAN.md) for the product plan and [PUZZLE_COLLECTION.md](PUZZLE_COLLECTION.md) for the puzzle kinds.
 

@@ -48,10 +48,10 @@ const saved = (page: Page): Promise<Save> =>
 
 test('a first visit lands at a board with one rule and Again', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'Eindeloos' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'eindeloos' })).toBeVisible();
 	await expect(page.getByTestId('board').locator('svg')).toBeVisible();
 	await expect(page.getByTestId('rule')).not.toBeEmpty();
-	await expect(page.getByTestId('again')).toHaveText('Again');
+	await expect(page.getByTestId('again')).toHaveText('again');
 	expect((await saved(page)).streamIndex).toBe(0);
 });
 

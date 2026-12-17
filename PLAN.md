@@ -1,6 +1,6 @@
-# Eindeloos — Product Plan
+# eindeloos — Product Plan
 
-**Eindeloos** (Dutch: *endless*) is an **infinite puzzle hell** dressed as heaven: a Vectorpark-soft place you enter willingly — and only over time notice you cannot leave.
+**eindeloos** (Dutch: *endless*) is an **infinite puzzle hell** dressed as heaven: a Vectorpark-soft place you enter willingly — and only over time notice you cannot leave.
 
 Visual north star: **Metamorphabet / Vectorpark** — soft toy objects, almost no chrome, tactile delight — with puzzle-game grammar (legal moves, clear goals).
 
@@ -10,7 +10,7 @@ Status: **v1 built** — coins, sticks and jump in the stream; packing and toggl
 
 ## Thesis
 
-Eindeloos is a forward-only stream of short tactile puzzles inside one unbroken world.
+eindeloos is a forward-only stream of short tactile puzzles inside one unbroken world.
 
 - One shared shell. Engines swap; the place does not.
 - **Solve → next deal.** That is the only progression.
@@ -73,7 +73,7 @@ Avoid streak pressure, daily shame, and leaderboards. Do not *tell* them they’
 Copy should feel **calm, dry, slightly formal** — Dutch deadpan rendered in English. Not jokey, not cruel, not motivational.
 
 - Prefer plain statements: “Make a line.” / “One left.” / “Again.”
-- Brand mark: **Eindeloos** — unexplained in-UI is fine; meaning is optional discovery.
+- Brand mark: **eindeloos** — unexplained in-UI is fine; meaning is optional discovery.
 - Win: little or no text; the next board is the sentence.
 - Avoid: “Great job!”, “Keep your streak alive!”, “Puzzle 12 of 25”, meme snark.
 
@@ -103,7 +103,7 @@ Example register (illustrative, not final):
 ```text
         [ soft full-bleed stage — the world ]
 
-           Eindeloos          ← quiet mark in-world, not app nav
+           eindeloos          ← quiet mark in-world, not app nav
 
               [ board ]
 
@@ -150,7 +150,7 @@ Add as soon as stable (still v1 if feasible):
 
 ### No folk cameos in the stream
 
-Famous one-shots (**D03** wolf/goat/cabbage, **D04** missionaries/cannibals, **B06** fox & geese, ferry MAYBEs) are **cut from Eindeloos** — not rare spice.
+Famous one-shots (**D03** wolf/goat/cabbage, **D04** missionaries/cannibals, **B06** fox & geese, ferry MAYBEs) are **cut from eindeloos** — not rare spice.
 
 They create landmarks, die after one solve, and need extra UI dialects. That fights unmarked infinite hell.
 
@@ -269,7 +269,7 @@ Kinds feed engines. Endless comes from `deal(seed)`, not from exhausting the tab
 
 | Topic | Decision |
 |---|---|
-| Name | **Eindeloos** |
+| Name | **eindeloos** |
 | Framing | **Infinite puzzle hell** under a **heaven surface** |
 | Place | Stay in world — no meta lobby |
 | Navigation | Forward only on **solve** |
@@ -407,7 +407,7 @@ Rules are **code**. Content is **data**.
 | Stream pacing weights, engine idle cooldown | **Data** (TS const or JSON config) | Tune without touching rules |
 | Player progress | **`localStorage`** (runtime) | Not source files |
 
-**Recommendation for Eindeloos:**
+**Recommendation for eindeloos:**
 
 1. **One TS module per engine** — `coins.ts`, `sticks.ts`, `jump.ts` — owning the locked laws above.  
 2. **Deal recipes / goal catalogs** as typed data next to the engine (`coins.goals.ts` or `coins.goals.json`). Prefer **`.ts` consts** while the schema is still moving (typecheck, imports, no fetch). Switch hot catalogs to JSON later if non-devs edit them.  
@@ -498,7 +498,7 @@ Where the code knowingly departs from the locked rules above:
 
 ## Next (when you say build) — done in v1
 
-1. Scaffold SvelteKit **Eindeloos**  
+1. Scaffold SvelteKit **eindeloos**  
 2. In-world shell — Vectorpark heaven, no index, no back  
 3. Multi-engine stream only: coins + sticks + jump (no cameos)  
 4. Solve → next; reset stays; `localStorage` resume  

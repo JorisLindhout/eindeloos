@@ -1,6 +1,6 @@
 # Puzzle Collection (Engine Candidates)
 
-Curated **kinds** for **Eindeloos**: one shell, limited UI primitives, forward-only endless stream.
+Curated **kinds** for **eindeloos**: one shell, limited UI primitives, forward-only endless stream.
 
 Product plan (name, endless model, stack, persistence): [`PLAN.md`](./PLAN.md).
 
@@ -21,7 +21,7 @@ A puzzle is **IN** only if all of these hold:
 5. Rules fit in ≤2 sentences + one diagram  
 6. No outside knowledge, wordplay, or lateral “trick reading” required  
 7. Typical solve feels short (about 1–5 minutes), same calm product feel as the coin puzzle  
-8. Fits the Eindeloos loop: solvable instance can be dealt, won, and left behind (no need to revisit)
+8. Fits the eindeloos loop: solvable instance can be dealt, won, and left behind (no need to revisit)
 
 **Verdict key:** `IN` = belongs in the long-term pool · `MAYBE` = needs a small rule/UI stretch · `OUT` = wrong product
 

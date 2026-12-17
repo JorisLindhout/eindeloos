@@ -1,6 +1,6 @@
 {
-	"name": "Eindeloos",
-	"short_name": "Eindeloos",
+	"name": "eindeloos",
+	"short_name": "eindeloos",
 	"description": "A quiet place with small puzzles.",
 	"start_url": "/",
 	"scope": "/",

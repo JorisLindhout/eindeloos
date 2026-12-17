@@ -107,6 +107,7 @@
 		position: fixed;
 		inset: 0;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: auto minmax(0, 1fr) auto;
 		justify-items: center;
 		padding: max(env(safe-area-inset-top), 2.2vh) 4vw max(env(safe-area-inset-bottom), 3.2vh);
@@ -158,10 +159,12 @@
 
 	.brand {
 		margin: 0;
+		margin-inline-end: calc(var(--track-brand) * -1);
 		font-size: var(--text-label);
 		font-weight: var(--weight-label);
 		font-stretch: var(--stretch-label);
-		letter-spacing: var(--track-label);
+		letter-spacing: var(--track-brand);
+		white-space: nowrap;
 		color: var(--ink);
 		opacity: var(--o-quiet);
 	}
@@ -170,12 +173,13 @@
 		display: grid;
 		place-items: center;
 		width: 100%;
+		min-width: 0;
 		min-height: 0;
 	}
 
 	.board {
 		grid-area: 1 / 1;
-		width: min(88vw, 620px);
+		width: min(88vw, 100%, 620px);
 		height: min(56vh, 520px);
 		transition: filter var(--dur-mood) var(--ease);
 	}
@@ -207,6 +211,8 @@
 		display: grid;
 		justify-items: center;
 		align-content: center;
+		width: 100%;
+		min-width: 0;
 		gap: var(--space-2);
 		min-height: 7.5rem;
 		padding-top: var(--space-3);
@@ -214,7 +220,7 @@
 
 	.rule {
 		margin: 0;
-		max-width: 40ch;
+		max-width: min(40ch, 100%);
 		min-height: 1.4em;
 		text-wrap: balance;
 		text-align: center;

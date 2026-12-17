@@ -42,6 +42,7 @@
 	--stretch-label: 82%;
 	--stretch-body: 92%;
 	--track-label: 0.05em;
+	--track-brand: clamp(0.3em, 5.5vw, 2em);
 	--track-body: 0.005em;
 
 	/* Space. */

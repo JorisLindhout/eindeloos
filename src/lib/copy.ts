@@ -24,8 +24,8 @@ export const sentence = (...parts: (string | false | null | undefined)[]): strin
 /** All user-facing copy: UI chrome, puzzle rules, dead-end notices, and accessibility labels. */
 export const COPY = {
 	ui: {
-		brand: 'Eindeloos',
-		again: 'Again',
+		brand: 'eindeloos',
+		again: 'again',
 		debug: 'Debug'
 	},
 	error: {

@@ -23,6 +23,8 @@ export class Game {
 	settling = $state(false);
 	/** Changes whenever a board should be dealt fresh (new cell or Again). */
 	dealKey = $state(0);
+	/** Increments whenever an illegal move is refused, for screen-reader feedback. */
+	refusedCount = $state(0);
 
 	engine: AnyEngine = $derived(ENGINES[this.pin.engineId]);
 	unsolvable = $derived(this.ready && !this.settling && this.engine.isUnsolvable(this.state));
@@ -61,7 +63,11 @@ export class Game {
 	/** Try a move. Illegal moves change nothing and return false. */
 	act(action: unknown): boolean {
 		if (!this.ready || this.settling) return false;
-		if (!this.engine.legalMove(this.state, action)) return false;
+		if (!this.engine.legalMove(this.state, action)) {
+			this.refusedCount++;
+			return false;
+		}
+		this.refusedCount = 0;
 		this.state = this.engine.apply(this.state, action);
 		if (this.engine.isSolved(this.state)) this.#settle();
 		else this.#persist();
@@ -71,6 +77,7 @@ export class Game {
 	/** Same cell, dealt again. */
 	again(): void {
 		if (!this.ready || this.settling) return;
+		this.refusedCount = 0;
 		this.state = this.deal.initialState;
 		this.dealKey++;
 		this.#persist();
@@ -103,6 +110,7 @@ export class Game {
 	}
 
 	#enter(n: number): void {
+		this.refusedCount = 0;
 		this.n = n;
 		this.pin = pinFor(n);
 		this.deal = dealFor(this.pin);

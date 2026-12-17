@@ -63,6 +63,13 @@
 			<p class="rule" data-testid="rule" in:fade={FADE.text}>{rule}</p>
 		{/key}
 		<p class="sr-only" aria-live="polite">{rule}</p>
+		<p class="sr-only" aria-live="polite">
+			{#if game.refusedCount > 0}
+				{#key game.refusedCount}
+					<span>{COPY.a11y.moveRefused}</span>
+				{/key}
+			{/if}
+		</p>
 
 		{#if budget}
 			<BudgetPips total={budget.total} left={budget.left} />

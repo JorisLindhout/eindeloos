@@ -32,7 +32,7 @@
 	--dur-world: 900ms;
 
 	/* Type. */
-	--font: 'Bricolage Grotesque Variable', 'Avenir Next', 'Futura', sans-serif;
+	--font: 'Syne Variable', 'Avenir Next', 'Futura', sans-serif;
 	--text-control: 0.95rem;
 	--text-label: clamp(1rem, 2.1vw, 1.3rem);
 	--text-body: clamp(1.05rem, 2.6vw, 1.4rem);

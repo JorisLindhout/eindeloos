@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '@fontsource-variable/bricolage-grotesque/wdth.css';
+	import '@fontsource-variable/syne';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { PALETTES } from '#lib/ui/palette.ts';

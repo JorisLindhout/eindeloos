@@ -16,9 +16,9 @@
 	/* Opacity steps for ink and markers. */
 	--o-ghost: 0.25;
 	--o-faint: 0.35;
-	--o-quiet: 0.5;
-	--o-hover: 0.8;
-	--o-lit: 0.9;
+	--o-quiet: 0.7;
+	--o-hover: 0.85;
+	--o-lit: 0.95;
 
 	/* Motion. Svelte fades take numbers and live in src/lib/ui/motion.ts. */
 	--ease-spring: cubic-bezier(0.22, 0.9, 0.3, 1.12);

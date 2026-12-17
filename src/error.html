@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#142250" />
+		<meta name="color-scheme" content="dark" />
+		<title>Eindeloos · %sveltekit.status%</title>
+		<style>
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+				overflow: hidden;
+				background: #142250;
+				color: #c9e3f0;
+				font-family: 'Bricolage Grotesque Variable', 'Avenir Next', 'Futura', sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			main {
+				position: fixed;
+				inset: 0;
+				display: grid;
+				place-content: center;
+				justify-items: center;
+				gap: 1rem;
+				padding: 4vh 6vw;
+				text-align: center;
+			}
+
+			.code {
+				margin: 0;
+				font-size: clamp(1rem, 2.1vw, 1.3rem);
+				font-weight: 620;
+				font-stretch: 82%;
+				letter-spacing: 0.05em;
+				opacity: 0.5;
+			}
+
+			.message {
+				margin: 0;
+				max-width: 40ch;
+				font-size: clamp(1.05rem, 2.6vw, 1.4rem);
+				font-weight: 460;
+				font-stretch: 92%;
+				letter-spacing: 0.005em;
+				line-height: 1.35;
+				text-wrap: balance;
+			}
+
+			.back {
+				padding: 0.55rem 1rem;
+				border-radius: 999px;
+				color: #c9e3f0;
+				font-size: 0.95rem;
+				font-weight: 520;
+				letter-spacing: 0.05em;
+				text-decoration: none;
+				opacity: 0.5;
+				transition: opacity 180ms ease;
+			}
+
+			.back:hover,
+			.back:focus-visible {
+				opacity: 0.8;
+				background: rgb(201 227 240 / 0.14);
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<p class="code">%sveltekit.status%</p>
+			<h1 class="message">Something went wrong.</h1>
+			<a class="back" href="/">Back to the puzzle</a>
+		</main>
+	</body>
+</html>

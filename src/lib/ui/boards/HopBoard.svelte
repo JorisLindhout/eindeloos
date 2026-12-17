@@ -3,10 +3,10 @@
 	import { hopTarget, type HopState, type JumpAction } from '../../engines/jump.ts';
 	import { Drag, type DragEnd } from '../drag.svelte.ts';
 	import { PALETTES } from '../palette.ts';
+	import FlockPiece from '../pieces/FlockPiece.svelte';
 	import { onActivate, type BoardProps } from './types.ts';
 
 	let { board, act, locked }: BoardProps<HopState, JumpAction> = $props();
-	const uid = $props.id();
 
 	const P = PALETTES.jump;
 	const FLOCKS = [P.piece, P.accent];
@@ -53,15 +53,6 @@
 	aria-label={COPY.a11y.twoFlocks}
 	data-testid="board-hop"
 >
-	<defs>
-		{#each FLOCKS as tone, i (i)}
-			<linearGradient id="{uid}-body-{i}" x1="0" y1="0" x2="0" y2="1">
-				<stop offset="0.5" stop-color={tone.top} />
-				<stop offset="1" stop-color={tone.side} />
-			</linearGradient>
-		{/each}
-	</defs>
-
 	{#each { length: board.length }, slot (slot)}
 		<ellipse class="socket" cx={slot * SPACING} cy="0.22" rx="0.44" ry="0.16" fill={P.board.side} />
 	{/each}
@@ -84,17 +75,7 @@
 			onpointerdown={(e) => press(e, piece.id, piece.slot)}
 			onkeydown={(e) => onActivate(e, () => hop(piece.id))}
 		>
-			<ellipse class="shadow cast" cx={0.12} cy="0.24" rx="0.42" ry="0.12" />
-			<g class="lift">
-				<g transform="rotate({f * 9})">
-					<path
-						d="M {-0.4 * f} 0.08 C {-0.42 * f} -0.3, {0.2 * f} -0.4, {0.38 * f} -0.08 L {0.5 *
-							f} -0.02 L {0.38 * f} 0.06 C {0.3 * f} 0.24, {-0.3 * f} 0.28, {-0.4 * f} 0.08 Z"
-						fill="url(#{uid}-body-{f === 1 ? 0 : 1})"
-					/>
-					<circle cx={0.2 * f} cy="-0.1" r="0.045" fill={P.ink} />
-				</g>
-			</g>
+			<FlockPiece tone={FLOCKS[f === 1 ? 0 : 1]} facing={f} eye={P.ink} />
 		</g>
 	{/each}
 </svg>

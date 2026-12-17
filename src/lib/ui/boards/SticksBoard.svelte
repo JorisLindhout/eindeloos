@@ -15,6 +15,12 @@
 	let { board, act, locked }: BoardProps<StickState, StickAction> = $props();
 
 	const { piece: body, accent: node } = PALETTES.sticks;
+	const uid = $props.id();
+
+	/** Joints are small solid knobs where sticks meet: a lit top, a shaded underside, a cast shadow. */
+	const JOINT = 0.06;
+	const JOINT_DEPTH = 0.02;
+	const JOINT_SHADOW: [number, number] = [0.02, 0.04];
 
 	const drag = new Drag<number>();
 	let selected: number | null = $state(null);
@@ -117,9 +123,18 @@
 </script>
 
 <svg {viewBox} class="board-svg" role="group" aria-label="Sticks" data-testid="board-sticks">
+	<defs>
+		<linearGradient id="{uid}-joint" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0.5" stop-color={node.side} />
+			<stop offset="1" stop-color={node.deep} />
+		</linearGradient>
+	</defs>
+
 	{#each points as [x, y] (`${x},${y}`)}
 		{#if joined.has(`${x},${y}`)}
-			<circle class="node" cx={x} cy={y} r="0.05" fill={node.top} />
+			<circle class="cast" cx={x + JOINT_SHADOW[0]} cy={y + JOINT_SHADOW[1]} r={JOINT} />
+			<circle cx={x} cy={y + JOINT_DEPTH} r={JOINT} fill="url(#{uid}-joint)" />
+			<circle class="node" cx={x} cy={y} r={JOINT} fill={node.top} />
 		{:else}
 			<circle class="grid-point" cx={x} cy={y} r="0.035" />
 		{/if}

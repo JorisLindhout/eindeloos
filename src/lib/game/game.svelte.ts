@@ -83,6 +83,17 @@ export class Game {
 		this.#persist();
 	}
 
+	/** Dev only: load a specific deal without touching saved progress. */
+	loadPin(pin: DealPin, n = 0): void {
+		this.refusedCount = 0;
+		this.n = n;
+		this.pin = pin;
+		this.deal = dealFor(pin);
+		this.state = this.deal.initialState;
+		this.dealKey++;
+		this.ready = true;
+	}
+
 	/** Dev only: leave without solving. */
 	skip(): void {
 		if (!this.settling) this.#enter(this.n + 1);

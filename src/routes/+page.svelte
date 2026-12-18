@@ -5,6 +5,9 @@
 	import { page } from '$app/state';
 	import { COPY } from '#lib/copy.ts';
 	import { settleMs, stageVars } from '#lib/core/atmosphere.ts';
+	import { pinFor } from '#lib/core/stream.ts';
+	import type { Band, EngineId } from '#lib/core/types.ts';
+	import { ENGINES } from '#lib/engines/index.ts';
 	import { Game } from '#lib/game/game.svelte.ts';
 	import AgainButton from '#lib/ui/AgainButton.svelte';
 	import BudgetPips from '#lib/ui/BudgetPips.svelte';
@@ -16,7 +19,28 @@
 	const bootScript = ['<script>', bootWorldScript(), '</', 'script>'].join('');
 
 	const game = new Game(browser ? localStorage : undefined);
-	onMount(() => game.load());
+	onMount(() => {
+		if (dev && browser) {
+			const params = page.url.searchParams;
+			const seedParam = params.get('seed');
+			const nParam = params.get('n');
+			if (seedParam !== null && /^\d+$/.test(seedParam)) {
+				const rawEngine = params.get('engine');
+				const engineId: EngineId =
+					rawEngine && rawEngine in ENGINES ? (rawEngine as EngineId) : 'coins';
+				const rawBand = Number(params.get('band') ?? 0);
+				const band: Band = rawBand === 1 || rawBand === 2 ? rawBand : 0;
+				game.loadPin({ engineId, seed: Number(seedParam), band });
+				return;
+			}
+			if (nParam !== null && /^\d+$/.test(nParam)) {
+				const n = Number(nParam);
+				game.loadPin(pinFor(n), n);
+				return;
+			}
+		}
+		game.load();
+	});
 
 	$effect(() => {
 		if (!game.ready) return;

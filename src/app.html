@@ -2,6 +2,23 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+
+		<!-- Google Tag Manager — skipped on localhost -->
+		<script>
+			(function () {
+				var host = location.hostname;
+				if (host === 'localhost' || host === '127.0.0.1') return;
+				window.dataLayer = window.dataLayer || [];
+				function gtag() {
+					dataLayer.push(arguments);
+				}
+				gtag('js', new Date());
+				var el = document.createElement('script');
+				el.async = true;
+				el.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NDMWQBT5';
+				document.head.appendChild(el);
+			})();
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="text-scale" content="scale" />
 		<meta name="application-name" content="eindeloos" />
@@ -56,6 +73,15 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<!-- Google Tag Manager (noscript fallback, only for visitors without JavaScript) -->
+		<noscript>
+			<iframe
+				src="https://www.googletagmanager.com/ns.html?id=GTM-NDMWQBT5"
+				height="0"
+				width="0"
+				style="display: none; visibility: hidden"
+			></iframe>
+		</noscript>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

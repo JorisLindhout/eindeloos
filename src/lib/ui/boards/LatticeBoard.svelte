@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { COPY } from '../../copy.ts';
 	import { latticeTargets, type CoinAction, type LatticeState } from '../../engines/coins.ts';
 	import { key, toPoint, windowCells, type Cell } from '../../engines/hex.ts';
@@ -14,14 +15,30 @@
 	let selected: number | null = $state(null);
 	let refused: number | null = $state(null);
 
+	/**
+	 * Frame the viewBox around the initial coin cluster's pixel centre so every deal starts
+	 * dead-centre on screen, while keeping the window size fixed so pieces don't jump as you move.
+	 */
+	const initialCentre = untrack(() => {
+		const pts = board.coins.map(toPoint);
+		if (pts.length === 0) return [0, 0] as const;
+		const xs = pts.map((p) => p[0]);
+		const ys = pts.map((p) => p[1]);
+		return [
+			(Math.min(...xs) + Math.max(...xs)) / 2,
+			(Math.min(...ys) + Math.max(...ys)) / 2
+		] as const;
+	});
+
 	const viewBox = $derived.by(() => {
 		const points = windowCells(board.radius).map(toPoint);
 		const xs = points.map((p) => p[0]);
 		const ys = points.map((p) => p[1]);
 		const pad = 0.8;
-		const minX = Math.min(...xs) - pad;
-		const minY = Math.min(...ys) - pad;
-		return `${minX} ${minY} ${Math.max(...xs) + pad - minX} ${Math.max(...ys) + pad - minY}`;
+		const w = Math.max(...xs) - Math.min(...xs) + pad * 2;
+		const h = Math.max(...ys) - Math.min(...ys) + pad * 2;
+		const [cx, cy] = initialCentre;
+		return `${cx - w / 2} ${cy - h / 2} ${w} ${h}`;
 	});
 	const holding = $derived(drag.item ?? selected);
 	const targets = $derived(holding === null || locked ? [] : latticeTargets(board, holding));
